@@ -1,0 +1,922 @@
+/* Large Format View Camera Simulator
+ * Styled to match ZJ Wang Photography's clean minimalist gallery aesthetic
+ */
+
+.vc-page {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 12px 0 56px 0;
+  color: #333333;
+}
+
+/* Header & Scene Tabs */
+.vc-header {
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e6e6e4;
+}
+
+.vc-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+.vc-title {
+  margin: 0;
+  font-family: 'Raleway', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: #222222;
+  line-height: 1.25;
+}
+
+.vc-subtitle {
+  margin: 4px 0 0 0;
+  font-family: 'Raleway', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.6px;
+  color: #666666;
+  text-transform: uppercase;
+}
+
+.vc-scene-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.vc-scene-btn {
+  appearance: none;
+  border: 1px solid #d8d8d5;
+  background-color: #f8f8f6;
+  color: #444444;
+  font-family: 'Raleway', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 8px 13px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.vc-scene-btn:hover {
+  border-color: #295fbd;
+  color: #295fbd;
+  background-color: #ffffff;
+}
+
+.vc-scene-btn.is-active {
+  background-color: #222222;
+  border-color: #222222;
+  color: #ffffff;
+}
+
+/* Keep site wordmark visible when scrolling on simulator page */
+body:has(.vc-page) #nav-section .logo.logo-hidden {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.vc-scene-num {
+  opacity: 0.85;
+  margin-right: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.vc-scene-desc {
+  margin: 10px 0 0 0;
+  font-family: 'Merriweather', Georgia, serif;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #555555;
+}
+
+/* Main Two-Column Workspace */
+.vc-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 316px;
+  gap: 20px;
+  align-items: start;
+}
+
+/* Viewfinder Shell (Ground Glass Camera Frame) */
+.vc-viewfinder-shell {
+  background-color: #18191b;
+  border-radius: 3px;
+  padding: 10px 12px 12px 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+.vc-viewfinder-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.vc-hud-badge {
+  font-family: 'Raleway', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: #cccccc;
+  background-color: #25272a;
+  border: 1px solid #35383d;
+  padding: 3px 8px;
+  border-radius: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.vc-hud-badge.is-good {
+  color: #9be0b5;
+  border-color: #2d5c40;
+  background-color: #1a2d22;
+}
+
+.vc-hud-badge.is-warn {
+  color: #f3c478;
+  border-color: #7a5822;
+  background-color: #302514;
+}
+
+.vc-hud-badge.is-alert {
+  color: #f49b94;
+  border-color: #7d332d;
+  background-color: #341918;
+}
+
+.vc-hud-badge.is-focus {
+  color: #ffd080;
+  border-color: #8c5c12;
+  background-color: #36250b;
+}
+
+.vc-hud-badge[hidden] {
+  display: none;
+}
+
+/* Mobile-only control tabs (hidden on desktop) */
+.vc-mobile-tabs {
+  display: none;
+}
+
+.vc-viewport-frame {
+  position: relative;
+  width: min(100%, calc(68vh * 5 / 4));
+  aspect-ratio: 5 / 4;
+  max-height: 68vh;
+  margin: 0 auto;
+  background-color: #0b0c0d;
+  border: 1px solid #3a3d42;
+  overflow: hidden;
+}
+
+.vc-viewport-frame.is-portrait {
+  width: min(100%, 540px, calc(68vh * 4 / 5));
+  aspect-ratio: 4 / 5;
+  max-height: 68vh;
+}
+
+.vc-viewport-frame canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#vc-hud-canvas {
+  pointer-events: none;
+}
+
+.vc-webgl-error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  color: #e6e6e6;
+  font-family: 'Merriweather', Georgia, serif;
+  font-size: 14px;
+  background-color: #161616;
+}
+
+.vc-webgl-error[hidden] {
+  display: none;
+}
+
+/* Viewfinder Toggle Strip */
+.vc-view-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #2b2e33;
+}
+
+.vc-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Raleway', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  color: #d6d6d6;
+  cursor: pointer;
+  user-select: none;
+}
+
+.vc-toggle input[type="checkbox"] {
+  accent-color: #4f86e4;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  cursor: pointer;
+}
+
+/* Presets Strip */
+.vc-presets-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  background-color: #f8f8f6;
+  border: 1px solid #e6e6e3;
+  border-radius: 3px;
+}
+
+.vc-presets-label {
+  font-family: 'Raleway', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: #666666;
+}
+
+.vc-presets-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.vc-preset-btn {
+  appearance: none;
+  border: 1px solid #d5d5d2;
+  background-color: #ffffff;
+  color: #333333;
+  font-family: 'Raleway', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.vc-preset-btn:hover {
+  border-color: #295fbd;
+  color: #295fbd;
+}
+
+.vc-preset-btn.is-active {
+  background-color: #295fbd;
+  border-color: #295fbd;
+  color: #ffffff;
+}
+
+/* Live Optical Schematics Strip */
+.vc-schematics-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 0.85fr;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.vc-schematic-card {
+  background-color: #fafaf8;
+  border: 1px solid #e4e4e0;
+  border-radius: 3px;
+  padding: 9px 10px 8px 10px;
+}
+
+.vc-schematic-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 6px;
+  min-height: 30px;
+  margin-bottom: 6px;
+}
+
+.vc-schematic-head h2 {
+  margin: 0;
+  font-family: 'Raleway', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #222222;
+}
+
+.vc-schematic-sub {
+  font-size: 10.5px;
+  color: #595959;
+}
+
+.vc-schematic-card canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  background-color: #ffffff;
+  border: 1px solid #ecece8;
+  border-radius: 2px;
+}
+
+/* Right Controls Column */
+.vc-controls-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vc-control-card {
+  background-color: #f8f8f6;
+  border: 1px solid #e5e5e2;
+  border-radius: 3px;
+  padding: 12px 14px;
+}
+
+.vc-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid #e6e6e2;
+}
+
+.vc-card-header h2 {
+  margin: 0;
+  font-family: 'Raleway', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: #222222;
+  line-height: 1.2;
+}
+
+.vc-card-role {
+  display: block;
+  font-size: 10.5px;
+  letter-spacing: 0.4px;
+  color: #595959;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.vc-mini-btn {
+  appearance: none;
+  border: 1px solid #d0d0cc;
+  background-color: #ffffff;
+  color: #555555;
+  font-family: 'Raleway', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.vc-mini-btn:hover {
+  border-color: #295fbd;
+  color: #295fbd;
+}
+
+.vc-reset-all-btn {
+  background-color: #222222;
+  border-color: #222222;
+  color: #ffffff;
+}
+
+.vc-reset-all-btn:hover {
+  background-color: #295fbd;
+  border-color: #295fbd;
+  color: #ffffff;
+}
+
+.vc-slider-row {
+  margin-bottom: 10px;
+}
+
+.vc-slider-row:last-child {
+  margin-bottom: 0;
+}
+
+.vc-slider-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 3px;
+}
+
+.vc-slider-meta label {
+  font-family: 'Raleway', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: #333333;
+}
+
+.vc-slider-meta output {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  color: #295fbd;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 6px;
+  border-radius: 2px;
+  background-color: rgba(41, 95, 189, 0.08);
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.14s ease;
+}
+
+.vc-slider-meta output:hover {
+  background-color: rgba(41, 95, 189, 0.16);
+}
+
+.vc-slider-meta output:focus-visible {
+  outline: 2px solid #295fbd;
+  outline-offset: 2px;
+}
+
+.vc-slider-meta output.is-zero {
+  color: #595959;
+  font-weight: 400;
+  background-color: transparent;
+  cursor: default;
+}
+
+.vc-slider-meta output.is-zero:hover {
+  background-color: transparent;
+}
+
+.vc-slider-row input[type="range"] {
+  width: 100%;
+  margin: 2px 0;
+  height: 18px;
+  accent-color: #295fbd;
+  cursor: pointer;
+}
+
+.vc-slider-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: #595959;
+  line-height: 1.1;
+  margin-top: -2px;
+}
+
+/* Optical Insight Card */
+.vc-insight-card {
+  background-color: #ffffff;
+  border: 1px solid #dfe4ee;
+  border-left: 3px solid #295fbd;
+  border-radius: 2px;
+  padding: 11px 13px;
+}
+
+.vc-insight-title {
+  font-family: 'Raleway', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: #295fbd;
+  margin-bottom: 5px;
+}
+
+.vc-insight-text {
+  margin: 0;
+  font-family: 'Merriweather', Georgia, serif;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #3b3b3b;
+}
+
+.vc-tip-note {
+  margin: 8px 0 0 0;
+  font-size: 11px;
+  color: #595959;
+}
+
+/* Bottom Reference Guide */
+.vc-guide {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid #e6e6e4;
+}
+
+.vc-guide h2 {
+  margin: 0 0 14px 0;
+  font-family: 'Raleway', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: #222222;
+}
+
+.vc-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.vc-guide-item {
+  background-color: #f9f9f7;
+  border: 1px solid #eaeae7;
+  border-radius: 3px;
+  padding: 13px 14px;
+}
+
+.vc-guide-item h3 {
+  margin: 0 0 6px 0;
+  font-family: 'Raleway', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  color: #295fbd;
+  text-transform: uppercase;
+}
+
+.vc-guide-item p {
+  margin: 0;
+  font-family: 'Merriweather', Georgia, serif;
+  font-size: 12.5px;
+  line-height: 1.62;
+  color: #4a4a4a;
+}
+
+/* Responsive Breakpoints */
+@media only screen and (max-width: 1260px) {
+  .vc-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vc-stage-col,
+  .vc-controls-col {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .vc-controls-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .vc-guide-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media only screen and (max-width: 1100px) {
+  .vc-schematics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .vc-schematics-grid .vc-schematic-card:last-child {
+    grid-column: 1 / -1;
+    max-width: 420px;
+    width: 100%;
+    justify-self: center;
+  }
+}
+
+@media only screen and (max-width: 800px) {
+  .vc-page {
+    padding: 0 0 36px 0;
+  }
+
+  .vc-header {
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+  }
+
+  .vc-title {
+    font-size: 18px;
+    letter-spacing: 0.5px;
+  }
+
+  .vc-subtitle {
+    font-size: 10.5px;
+  }
+
+  .vc-scene-desc {
+    font-size: 12.5px;
+    line-height: 1.48;
+    margin-top: 8px;
+  }
+
+  /* Equal 3-column scene switcher on mobile */
+  .vc-scene-switcher {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: 5px;
+  }
+
+  .vc-scene-btn {
+    padding: 8px 6px;
+    font-size: 10.5px;
+    line-height: 1.25;
+    text-align: center;
+    min-height: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .vc-scene-num {
+    margin-right: 0;
+    margin-bottom: 1px;
+    font-size: 9.5px;
+  }
+
+  .vc-workspace {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* Flatten columns on mobile so the sticky viewfinder stays pinned over all tabs & controls */
+  .vc-stage-col,
+  .vc-controls-col {
+    display: contents;
+  }
+
+  /* Sticky compact viewfinder so users see live changes while dragging sliders */
+  .vc-viewfinder-shell {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    width: calc(100% + 32px);
+    max-width: calc(100% + 32px);
+    margin: 0 -16px;
+    border-radius: 0;
+    padding: 6px 10px 8px 10px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+  }
+
+  .vc-viewfinder-topbar {
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+
+  .vc-hud-badge {
+    font-size: 9px;
+    padding: 2px 5px;
+    letter-spacing: 0.4px;
+  }
+
+  .vc-viewport-frame {
+    width: min(100%, calc(36vh * 5 / 4));
+    max-height: 36vh;
+    aspect-ratio: 5 / 4;
+  }
+
+  .vc-viewport-frame.is-portrait {
+    width: min(100%, calc(36vh * 4 / 5));
+    max-height: 36vh;
+    aspect-ratio: 4 / 5;
+  }
+
+  .vc-view-options {
+    margin-top: 6px;
+    padding-top: 6px;
+    gap: 6px 12px;
+    justify-content: center;
+  }
+
+  .vc-toggle {
+    font-size: 11px;
+    gap: 5px;
+    min-height: 26px;
+  }
+
+  .vc-toggle input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* Compact horizontal scroll strip for presets on mobile */
+  .vc-presets-wrap {
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-top: 10px;
+    padding: 7px 10px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scroll-margin-top: 280px;
+  }
+
+  .vc-presets-label {
+    flex: 0 0 auto;
+    font-size: 10px;
+  }
+
+  .vc-presets-bar {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .vc-preset-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 7px 10px;
+    font-size: 11px;
+    min-height: 34px;
+  }
+
+  /* Thumb-friendly 4-tab switcher for controls & schematics */
+  .vc-mobile-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+    max-width: 100%;
+    gap: 5px;
+    margin-top: 10px;
+  }
+
+  .vc-mobile-tab {
+    appearance: none;
+    position: relative;
+    border: 1px solid #d5d5d2;
+    background-color: #f8f8f6;
+    color: #444444;
+    font-family: 'Raleway', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    padding: 9px 4px;
+    min-height: 40px;
+    border-radius: 2px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .vc-mobile-tab.is-active {
+    background-color: #295fbd;
+    border-color: #295fbd;
+    color: #ffffff;
+  }
+
+  .vc-tab-dot {
+    display: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: #295fbd;
+  }
+
+  .vc-mobile-tab.has-offset .vc-tab-dot {
+    display: inline-block;
+  }
+
+  .vc-mobile-tab.is-active .vc-tab-dot {
+    background-color: #ffd080;
+  }
+
+  /* Show only the selected panel on mobile */
+  .vc-page [data-mobile-panel] {
+    display: none;
+  }
+
+  .vc-page[data-mobile-tab="front"] [data-mobile-panel="front"],
+  .vc-page[data-mobile-tab="rear"] [data-mobile-panel="rear"],
+  .vc-page[data-mobile-tab="tripod"] [data-mobile-panel="tripod"] {
+    display: block;
+    margin-top: 10px;
+    width: 100%;
+    max-width: 100%;
+    scroll-margin-top: 280px;
+  }
+
+  .vc-page[data-mobile-tab="diagrams"] [data-mobile-panel="diagrams"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 10px;
+    width: 100%;
+    max-width: 100%;
+    scroll-margin-top: 280px;
+  }
+
+  .vc-schematics-grid .vc-schematic-card:last-child {
+    grid-column: auto;
+    max-width: none;
+    justify-self: stretch;
+  }
+
+  .vc-insight-card {
+    margin-top: 10px;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* Touch-friendly sliders & buttons on mobile */
+  .vc-control-card {
+    padding: 12px 14px;
+  }
+
+  .vc-mini-btn {
+    padding: 6px 12px;
+    min-height: 32px;
+    font-size: 11px;
+  }
+
+  .vc-slider-row {
+    margin-bottom: 13px;
+  }
+
+  .vc-slider-meta label {
+    font-size: 13px;
+  }
+
+  .vc-slider-meta output {
+    font-size: 12.5px;
+    padding: 3px 8px;
+  }
+
+  .vc-slider-row input[type="range"] {
+    height: 32px;
+    touch-action: pan-y;
+  }
+
+  .vc-slider-row input[type="range"]::-webkit-slider-thumb {
+    width: 22px;
+    height: 22px;
+  }
+
+  .vc-slider-row input[type="range"]::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+  }
+
+  .vc-guide-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media only screen and (max-width: 380px) {
+  .vc-mobile-tab {
+    font-size: 10px;
+    letter-spacing: 0.2px;
+    padding: 8px 2px;
+  }
+}
+
+@media only screen and (max-width: 800px) and (max-height: 700px) {
+  .vc-viewport-frame {
+    width: min(100%, calc(30vh * 5 / 4));
+    max-height: 30vh;
+  }
+
+  .vc-viewport-frame.is-portrait {
+    width: min(100%, calc(30vh * 4 / 5));
+    max-height: 30vh;
+  }
+}

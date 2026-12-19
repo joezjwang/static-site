@@ -1,5 +1,6 @@
 {{- $isBlog := eq .Section "blog" -}}
 {{- $isCollections := or .IsHome (eq .Section "collections") -}}
+{{- $isViewCamera := eq .Params.layout "view-camera" -}}
 {{- $isAbout := eq .Params.layout "about" -}}
 {{- $isContact := eq .Params.layout "contact" -}}
 {{- $featuredCollections := where (where .Site.RegularPages "Section" "collections") "Params.featured" true -}}
@@ -38,6 +39,11 @@
           {{- end }}
         </ul>
         {{- end }}
+      </li>
+
+      <li class="extraspace capital-on-mobile">
+        {{- if $isViewCamera }}<span class="directory-arrows" aria-hidden="true">&#10095;</span>{{ end -}}
+        <a href="{{ "view-camera/" | relURL }}"{{ if $isViewCamera }} class="current"{{ end }}>View Camera Simulator</a>
       </li>
 
       <li class="extraspace capital-on-mobile">

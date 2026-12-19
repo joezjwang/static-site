@@ -13,5 +13,6 @@
   <div id="lightbox" aria-hidden="true"></div>
   {{- $js := resources.Get "js/main.js" | minify | fingerprint -}}
   <script src="{{ $js.RelPermalink }}" defer></script>
+  {{- block "scripts" . -}}{{- end -}}
 </body>
 </html>

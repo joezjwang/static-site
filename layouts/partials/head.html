@@ -19,6 +19,10 @@
 
 {{- $css := resources.Get "css/main.css" | minify | fingerprint -}}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}">
+{{- if eq .Params.layout "view-camera" -}}
+  {{- $vcCss := resources.Get "css/view-camera.css" | minify | fingerprint -}}
+  <link rel="stylesheet" href="{{ $vcCss.RelPermalink }}">
+{{- end -}}
 {{- with .OutputFormats.Get "RSS" }}
 <link rel="alternate" type="application/rss+xml" title="{{ $.Site.Title }}" href="{{ .Permalink }}">
 {{- end }}

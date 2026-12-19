@@ -1,0 +1,307 @@
+{{ define "main" }}
+<div class="vc-page" id="view-camera-app" data-mobile-tab="front">
+  <header class="vc-header">
+    <div class="vc-title-row">
+      <div>
+        <h1 class="vc-title">Large Format View Camera Simulator</h1>
+        <p class="vc-subtitle">
+          4&times;5&Prime; film plane (120&nbsp;&times;&nbsp;96&nbsp;mm) &middot; 150&nbsp;mm lens &middot; &Oslash;&nbsp;230&nbsp;mm image circle
+        </p>
+      </div>
+      <div class="vc-scene-switcher" role="tablist" aria-label="Sample 3D scenes">
+        <button type="button" class="vc-scene-btn is-active" role="tab" aria-selected="true" data-scene="cathedral">
+          <span class="vc-scene-num">01</span> <span class="vc-scene-label">Cathedral Street</span>
+        </button>
+        <button type="button" class="vc-scene-btn" role="tab" aria-selected="false" data-scene="gallery">
+          <span class="vc-scene-num">02</span> <span class="vc-scene-label">Gallery &amp; Mirror</span>
+        </button>
+        <button type="button" class="vc-scene-btn" role="tab" aria-selected="false" data-scene="tabletop">
+          <span class="vc-scene-num">03</span> <span class="vc-scene-label">Tabletop Studio</span>
+        </button>
+      </div>
+    </div>
+    <p class="vc-scene-desc" id="vc-scene-desc">
+      Architectural vertical control: test Front Rise and Tripod Pitch + Rear Tilt against tall vertical stonework.
+    </p>
+  </header>
+
+  <div class="vc-workspace">
+    <!-- Left / Primary Column: Ground Glass Viewfinder + Mobile Tabs + Presets + Optical Schematics -->
+    <div class="vc-stage-col">
+      <div class="vc-viewfinder-shell">
+        <div class="vc-viewfinder-topbar">
+          <span class="vc-hud-badge" id="vc-badge-format">4&times;5 LANDSCAPE</span>
+          <span class="vc-hud-badge" id="vc-badge-plumb">FILM PLUMB: 0.0&deg;</span>
+          <span class="vc-hud-badge is-focus" id="vc-badge-focus" hidden>FOCUS PLANE: 0.0&deg;</span>
+          <span class="vc-hud-badge" id="vc-badge-coverage">COVERAGE: OK</span>
+        </div>
+
+        <div class="vc-viewport-frame" id="vc-viewport-frame">
+          <canvas id="vc-gl-canvas" width="960" height="768" aria-label="Simulated view camera ground glass output"></canvas>
+          <canvas id="vc-hud-canvas" width="960" height="768" aria-hidden="true"></canvas>
+          <div class="vc-webgl-error" id="vc-webgl-error" hidden>
+            WebGL is required for the 3D view camera simulation. Please enable hardware acceleration or try a modern browser.
+          </div>
+        </div>
+
+        <div class="vc-view-options" role="toolbar" aria-label="Viewfinder options">
+          <label class="vc-toggle">
+            <input type="checkbox" id="vc-opt-grid" checked>
+            <span>Plumb Grid</span>
+          </label>
+          <label class="vc-toggle">
+            <input type="checkbox" id="vc-opt-vignette" checked>
+            <span>Image Circle</span>
+          </label>
+          <label class="vc-toggle">
+            <input type="checkbox" id="vc-opt-scheimpflug">
+            <span>Focus Wedge</span>
+          </label>
+          <label class="vc-toggle">
+            <input type="checkbox" id="vc-opt-invert" checked>
+            <span>Invert (Upright)</span>
+          </label>
+          <label class="vc-toggle">
+            <input type="checkbox" id="vc-opt-portrait">
+            <span>4:5 Portrait</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Scene Presets -->
+      <div class="vc-presets-wrap">
+        <span class="vc-presets-label">Presets:</span>
+        <div class="vc-presets-bar" id="vc-presets-bar"></div>
+      </div>
+
+      <!-- Mobile-only Control Panel Switcher (keeps sticky viewfinder visible while adjusting sliders) -->
+      <div class="vc-mobile-tabs" role="tablist" aria-label="Camera control groups">
+        <button type="button" class="vc-mobile-tab is-active" role="tab" aria-selected="true" data-mobile-target="front">
+          Front <span class="vc-tab-dot" id="vc-dot-front" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="vc-mobile-tab" role="tab" aria-selected="false" data-mobile-target="rear">
+          Rear <span class="vc-tab-dot" id="vc-dot-rear" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="vc-mobile-tab" role="tab" aria-selected="false" data-mobile-target="tripod">
+          Tripod <span class="vc-tab-dot" id="vc-dot-tripod" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="vc-mobile-tab" role="tab" aria-selected="false" data-mobile-target="diagrams">
+          Diagrams
+        </button>
+      </div>
+
+      <!-- Synchronized Live Optical Schematics -->
+      <section class="vc-schematics-grid" data-mobile-panel="diagrams" aria-label="Live optical camera schematics">
+        <div class="vc-schematic-card">
+          <div class="vc-schematic-head">
+            <h2>Side View (Elevation)</h2>
+            <span class="vc-schematic-sub">Rise / Fall &amp; Tilt</span>
+          </div>
+          <canvas id="vc-side-canvas" width="420" height="220" aria-label="Side elevation diagram of front and rear standards"></canvas>
+        </div>
+
+        <div class="vc-schematic-card">
+          <div class="vc-schematic-head">
+            <h2>Top View (Plan)</h2>
+            <span class="vc-schematic-sub">Shift &amp; Swing</span>
+          </div>
+          <canvas id="vc-top-canvas" width="420" height="220" aria-label="Top plan diagram of front and rear standards"></canvas>
+        </div>
+
+        <div class="vc-schematic-card">
+          <div class="vc-schematic-head">
+            <h2>Image Circle</h2>
+            <span class="vc-schematic-sub">&Oslash; 230 mm</span>
+          </div>
+          <canvas id="vc-circle-canvas" width="320" height="220" aria-label="Film plane position inside lens image circle"></canvas>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Tactile View Camera Standard Controls -->
+    <aside class="vc-controls-col" aria-label="View camera movement controls">
+      <!-- Front Standard (Lens Plane) -->
+      <section class="vc-control-card" data-mobile-panel="front">
+        <div class="vc-card-header">
+          <div>
+            <h2>Front Standard</h2>
+            <span class="vc-card-role">Lens Plane</span>
+          </div>
+          <button type="button" class="vc-mini-btn" id="vc-zero-front">Zero</button>
+        </div>
+
+        <div class="vc-slider-row">
+          <div class="vc-slider-meta">
+            <label for="vc-front-rise">Rise / Fall</label>
+            <output id="vc-front-rise-val" for="vc-front-rise" data-zero-key="frontRise" role="button" tabindex="0" title="Tap to zero">0.0 mm</output>
+          </div>
+          <input type="range" id="vc-front-rise" min="-55" max="55" step="0.5" value="0" data-key="frontRise">
+          <div class="vc-slider-ends"><span>Fall &minus;55</span><span>0</span><span>+55 Rise</span></div>
+        </div>
+
+        <div class="vc-slider-row">
+          <div class="vc-slider-meta">
+            <label for="vc-front-shift">Horizontal Shift</label>
+            <output id="vc-front-shift-val" for="vc-front-shift" data-zero-key="frontShift" role="button" tabindex="0" title="Tap to zero">0.0 mm</output>
+          </div>
+          <input type="range" id="vc-front-shift" min="-55" max="55" step="0.5" value="0" data-key="frontShift">
+          <div class="vc-slider-ends"><span>Left &minus;55</span><span>0</span><span>+55 Right</span></div>
+        </div>
+
+        <div class="vc-slider-row">
+          <div class="vc-slider-meta">
+            <label for="vc-front-tilt">Lens Tilt</label>
+            <output id="vc-front-tilt-val" for="vc-front-tilt" data-zero-key="frontTilt" role="button" tabindex="0" title="Tap to zero">0.0&deg;</output>
+          </div>
+          <input type="range" id="vc-front-tilt" min="-25" max="25" step="0.1" value="0" data-key="frontTilt">
+          <div class="vc-slider-ends"><span>Back &minus;25&deg;</span><span>0&deg;</span><span>+25&deg; Fwd</span></div>
+        </div>
+
+        <div class="vc-slider-row">
+          <div class="vc-slider-meta">
+            <label for="vc-front-swing">Lens Swing (Swivel)</label>
+            <output id="vc-front-swing-val" for="vc-front-swing" data-zero-key="frontSwing" role="button" tabindex="0" title="Tap to zero">0.0&deg;</output>
+          </div>
+          <input type="range" id="vc-front-swing" min="-25" max="25" step="0.1" value="0" data-key="frontSwing">
+          <div class="vc-slider-ends"><span>Left &minus;25&deg;</span><span>0&deg;</span><span>+25&deg; Right</span></div>
+        </div>
+      </section>
+
+      <!-- Rear Standard (Film Plane) -->
+      <section class="vc-control-card" data-mobile-panel="rear">
+        <div class="vc-card-header">
+          <div>
+            <h2>Rear Standard</h2>
+            <span class="vc-card-role">Film Plane</span>
+          </div>
+          <button type="button" class="vc-mini-btn" id="vc-zero-rear">Zero</button>
+        </div>
+
+        <div class="vc-slider-row">
+          <div class="vc-slider-meta">
+            <label for="vc-rear-rise">Back Rise / Fall</label>
+            <output id="vc-rear-rise-val" for="vc-rear-rise" data-zero-key="rearRise" role="button" tabindex="0" title="Tap to zero">0.0 mm</output>
+          </div>
+          <input type="range" id="vc-rear-rise" min="-55" max="55" step="0.5" value="0" data-key="rearRise">
+          <div class="vc-slider-ends"><span>Fall &minus;55</span><span>0</span><span>+55 Rise</span></div>
+        </div>
+
+        <div class="vc-slider-row">
+          <div class="vc-slider-meta">
+            <label for="vc-rear-shift">Back Shift</label>
+            <output id="vc-rear-shift-val" for="vc-rear-shift" data-zero-key="rearShift" role="button" tabindex="0" title="Tap to zero">0.0 mm</output>
+          </div>
+          <input type="range" id="vc-rear-shift" min="-55" max="55" step="0.5" value="0" data-key="rearShift">
+          <div class="vc-slider-ends"><span>Left &minus;55</span><span>0</span><span>+55 Right</span></div>
+        </div>
+
+        <div class="vc-slider-row">
+          <div class="vc-slider-meta">
+            <label for="vc-rear-tilt">Film Tilt</label>
+            <output id="vc-rear-tilt-val" for="vc-rear-tilt" data-zero-key="rearTilt" role="button" tabindex="0" title="Tap to zero">0.0&deg;</output>
+          </div>
+          <input type="range" id="vc-rear-tilt" min="-25" max="25" step="0.1" value="0" data-key="rearTilt">
+          <div class="vc-slider-ends"><span>Back &minus;25&deg;</span><span>0&deg;</span><span>+25&deg; Fwd</span></div>
+        </div>
+
+        <div class="vc-slider-row">
+          <div class="vc-slider-meta">
+            <label for="vc-rear-swing">Film Swing (Swivel)</label>
+            <output id="vc-rear-swing-val" for="vc-rear-swing" data-zero-key="rearSwing" role="button" tabindex="0" title="Tap to zero">0.0&deg;</output>
+          </div>
+          <input type="range" id="vc-rear-swing" min="-25" max="25" step="0.1" value="0" data-key="rearSwing">
+          <div class="vc-slider-ends"><span>Left &minus;25&deg;</span><span>0&deg;</span><span>+25&deg; Right</span></div>
+        </div>
+      </section>
+
+      <!-- Tripod Head (Camera Base) -->
+      <section class="vc-control-card vc-tripod-card" data-mobile-panel="tripod">
+        <div class="vc-card-header">
+          <div>
+            <h2>Tripod Head</h2>
+            <span class="vc-card-role">Whole Camera Aim</span>
+          </div>
+          <button type="button" class="vc-mini-btn vc-reset-all-btn" id="vc-reset-all">Reset All</button>
+        </div>
+
+        <div class="vc-slider-row">
+          <div class="vc-slider-meta">
+            <label for="vc-base-pitch">Camera Pitch</label>
+            <output id="vc-base-pitch-val" for="vc-base-pitch" data-zero-key="basePitch" role="button" tabindex="0" title="Tap to zero">0.0&deg;</output>
+          </div>
+          <input type="range" id="vc-base-pitch" min="-25" max="25" step="0.1" value="0" data-key="basePitch">
+          <div class="vc-slider-ends"><span>Down &minus;25&deg;</span><span>Level</span><span>+25&deg; Up</span></div>
+        </div>
+
+        <div class="vc-slider-row">
+          <div class="vc-slider-meta">
+            <label for="vc-base-yaw">Camera Yaw (Pan)</label>
+            <output id="vc-base-yaw-val" for="vc-base-yaw" data-zero-key="baseYaw" role="button" tabindex="0" title="Tap to zero">0.0&deg;</output>
+          </div>
+          <input type="range" id="vc-base-yaw" min="-35" max="35" step="0.1" value="0" data-key="baseYaw">
+          <div class="vc-slider-ends"><span>Left &minus;35&deg;</span><span>0&deg;</span><span>+35&deg; Right</span></div>
+        </div>
+
+        <div class="vc-slider-row" id="vc-tripod-x-row" hidden>
+          <div class="vc-slider-meta">
+            <label for="vc-tripod-x">Tripod Position (L / R)</label>
+            <output id="vc-tripod-x-val" for="vc-tripod-x" data-zero-key="tripodX" role="button" tabindex="0" title="Tap to zero">0.00 m</output>
+          </div>
+          <input type="range" id="vc-tripod-x" min="-0.85" max="0.85" step="0.01" value="0" data-key="tripodX">
+          <div class="vc-slider-ends"><span>Left &minus;0.85 m</span><span>Center</span><span>+0.85 m Right</span></div>
+        </div>
+      </section>
+
+      <!-- Live Optical Notes -->
+      <section class="vc-insight-card">
+        <div class="vc-insight-title">Optical Feedback</div>
+        <p class="vc-insight-text" id="vc-insight-text">
+          Both standards are parallel and plumb vertical. Vertical and horizontal architectural lines parallel to the film plane remain distortion-free.
+        </p>
+        <p class="vc-tip-note">Tip: Tap any readout value (or double-click a slider) to snap it back to zero.</p>
+      </section>
+    </aside>
+  </div>
+
+  <!-- Concise Physical Optics Reference -->
+  <section class="vc-guide">
+    <h2>Physical Principles of View Camera Movements</h2>
+    <div class="vc-guide-grid">
+      <div class="vc-guide-item">
+        <h3>Front Rise, Fall &amp; Shift</h3>
+        <p>
+          Translates the lens parallel to the film plane, selecting a different region of the lens&rsquo;s image circle without tilting the film. Verticals stay parallel; at close range (Tabletop &amp; Mirror scenes), moving the lens also introduces real parallax.
+        </p>
+      </div>
+      <div class="vc-guide-item">
+        <h3>Rear Rise, Fall &amp; Shift</h3>
+        <p>
+          Translates the film back while the lens remains stationary in space. Produces the opposite framing shift to front movements (lowering the back reveals the top of a building because the projected image is inverted) with zero parallax change.
+        </p>
+      </div>
+      <div class="vc-guide-item">
+        <h3>Rear Tilt &amp; Swing (Perspective Control)</h3>
+        <p>
+          Rotates the film plane relative to the subject. Parts of the film farther from the lens record larger magnification, controlling convergence of parallel lines (eliminating keystoning when made parallel to a facade, or exaggerating foreground looming).
+        </p>
+      </div>
+      <div class="vc-guide-item">
+        <h3>Front Tilt &amp; Swing (Lens Plane)</h3>
+        <p>
+          Pivoting an optical-axis lens standard does <em>not</em> alter perspective geometry. Instead, it shifts the circular cone of illumination across the film plane and tilts the Scheimpflug plane of sharp focus (toggle <em>Focus Wedge</em> to see its exact 3D intersection).
+        </p>
+      </div>
+    </div>
+  </section>
+</div>
+{{ end }}
+
+{{ define "scripts" }}
+  {{- $optics := resources.Get "js/view-camera-optics.js" -}}
+  {{- $scenes := resources.Get "js/view-camera-scenes.js" -}}
+  {{- $render := resources.Get "js/view-camera-renderer.js" -}}
+  {{- $diagrams := resources.Get "js/view-camera-diagrams.js" -}}
+  {{- $app := resources.Get "js/view-camera-app.js" -}}
+  {{- $bundle := slice $optics $scenes $render $diagrams $app | resources.Concat "js/view-camera.bundle.js" | minify | fingerprint -}}
+  <script src="{{ $bundle.RelPermalink }}" defer></script>
+{{ end }}
