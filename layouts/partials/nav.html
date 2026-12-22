@@ -2,6 +2,7 @@
 {{- $isCollections := or .IsHome (eq .Section "collections") -}}
 {{- $isViewCamera := eq .Params.layout "view-camera" -}}
 {{- $isDarkroomLog := eq .Params.layout "darkroom-log" -}}
+{{- $isMatDesigner := eq .Params.layout "mat-designer" -}}
 {{- $isAbout := eq .Params.layout "about" -}}
 {{- $isContact := eq .Params.layout "contact" -}}
 {{- $featuredCollections := where (where .Site.RegularPages "Section" "collections") "Params.featured" true -}}
@@ -50,6 +51,11 @@
       <li class="extraspace capital-on-mobile">
         {{- if $isDarkroomLog }}<span class="directory-arrows" aria-hidden="true">&#10095;</span>{{ end -}}
         <a href="{{ "darkroom-log/" | relURL }}"{{ if $isDarkroomLog }} class="current"{{ end }}>Darkroom Print Log</a>
+      </li>
+
+      <li class="extraspace capital-on-mobile">
+        {{- if $isMatDesigner }}<span class="directory-arrows" aria-hidden="true">&#10095;</span>{{ end -}}
+        <a href="{{ "mat-designer/" | relURL }}"{{ if $isMatDesigner }} class="current"{{ end }}>Mat Board Designer</a>
       </li>
 
       <li class="extraspace capital-on-mobile">

@@ -1,0 +1,490 @@
+{{ define "main" }}
+<div class="md-page" id="mat-designer-app" data-mobile-tab="print">
+  <!-- Interactive Editor (hidden in Cut Sheet Preview and when printing) -->
+  <div class="md-editor" id="md-editor">
+    <header class="md-header">
+      <div class="md-title-row">
+        <div>
+          <h1 class="md-title">Mat Board Designer</h1>
+          <p class="md-subtitle">
+            Archival Overmat Proportions &middot; Face-Down Cutting Blueprint &middot; NA &amp; European Sizes
+          </p>
+        </div>
+        <div class="md-header-actions" role="toolbar" aria-label="Cut sheet actions">
+          <button type="button" class="md-btn" id="md-btn-preview" aria-pressed="false">
+            Preview Cut Sheet
+          </button>
+          <button type="button" class="md-btn md-btn-primary" id="md-btn-print">
+            Print / Save PDF
+          </button>
+        </div>
+      </div>
+
+      <div class="md-utility-bar">
+        <div class="md-util-group">
+          <div class="md-segmented" role="group" aria-label="Measurement unit">
+            <button type="button" class="md-seg-btn is-active" data-unit="in" aria-pressed="true">in (1/16&Prime;)</button>
+            <button type="button" class="md-seg-btn" data-unit="mm" aria-pressed="false">mm</button>
+          </div>
+          <label class="md-check-pill">
+            <input type="checkbox" id="md-snap" checked>
+            <span id="md-snap-label">Snap to 1/16&Prime;</span>
+          </label>
+          <button type="button" class="md-btn md-btn-sm" id="md-btn-rotate" title="Swap Portrait and Landscape orientation">
+            Portrait &harr; Landscape
+          </button>
+        </div>
+
+        <div class="md-util-group md-photo-group">
+          <label class="md-btn md-btn-sm md-file-btn">
+            Upload Photo
+            <input type="file" id="md-photo-input" accept="image/*" aria-label="Upload your own photo locally">
+          </label>
+          <button type="button" class="md-btn md-btn-sm" id="md-btn-clear-photo" hidden>Clear Photo</button>
+          <select id="md-sample-select" class="md-select md-select-sm" aria-label="Sample print preview">
+            <option value="alpine">Sample: Alpine Lake</option>
+            <option value="architecture">Sample: Stone Arches</option>
+            <option value="minimal">Sample: Horizon Mist</option>
+          </select>
+          <button type="button" class="md-btn md-btn-sm" id="md-btn-reset">Reset</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="md-workspace">
+      <!-- Left Column: Interactive Canvas Stage + Presets + Cut Readout -->
+      <div class="md-stage-col">
+        <div class="md-stage-sticky">
+          <div class="md-view-switcher" role="tablist" aria-label="Mat view mode">
+            <button type="button" class="md-view-btn is-active" role="tab" aria-selected="true" data-view="front">
+              <span class="md-view-num">01</span> Front Preview
+            </button>
+            <button type="button" class="md-view-btn" role="tab" aria-selected="false" data-view="back">
+              <span class="md-view-num">02</span> Back Blueprint (Face Down)
+            </button>
+          </div>
+
+          <div class="md-stage-shell">
+            <div class="md-stage-topbar">
+              <span class="md-hud-badge" id="md-hud-frame">FRAME: 16&times;20&Prime;</span>
+              <span class="md-hud-badge" id="md-hud-window">WINDOW: 8 1/4&Prime; &times; 10 3/8&Prime;</span>
+              <span class="md-hud-badge" id="md-hud-ply">4-PLY</span>
+              <span class="md-hud-badge md-hud-scale" id="md-hud-scale">SCALE: —%</span>
+              <span class="md-hud-badge is-good" id="md-hud-status">READY</span>
+              <button type="button" class="md-expand-btn" id="md-btn-expand" aria-expanded="false" aria-label="Open full-screen preview of frame and blueprint">
+                <span class="md-expand-icon" aria-hidden="true">&#x2922;</span>
+                <span id="md-expand-label">Full Screen</span>
+              </button>
+            </div>
+
+            <div class="md-inline-alert" id="md-inline-alert" role="alert" hidden></div>
+
+            <div class="md-stage-frame" id="md-stage-frame">
+              <canvas id="md-canvas" width="760" height="540" aria-label="Interactive mat board preview and cutting blueprint"></canvas>
+              <div class="md-drop-hint" id="md-drop-hint" aria-hidden="true">Drop photo to preview in mat</div>
+            </div>
+
+            <div class="md-stage-options" id="md-front-options" role="toolbar" aria-label="Preview overlays">
+              <label class="md-toggle">
+                <input type="checkbox" id="md-opt-dims" checked>
+                <span>Dimensions</span>
+              </label>
+              <label class="md-toggle">
+                <input type="checkbox" id="md-opt-rabbet" checked>
+                <span>Frame Rabbet</span>
+              </label>
+              <label class="md-toggle">
+                <input type="checkbox" id="md-opt-xray">
+                <span>Paper X-Ray</span>
+              </label>
+              <label class="md-stage-ref-wrap">
+                <span>Ref:</span>
+                <select id="md-scale-ref" class="md-stage-select" aria-label="Scale reference object"></select>
+              </label>
+            </div>
+            <div class="md-stage-options md-back-legend" id="md-back-legend" hidden>
+              <span><strong>&#8853;</strong> Corner plunge</span>
+              <span><strong>- - -</strong> Pencil line</span>
+              <span><strong>Edge &rarr; Line</strong> Stop-bar setting</span>
+            </div>
+            <div class="md-scale-bar" aria-label="Monitor physical scale controls">
+              <div class="md-scale-seg" role="group" aria-label="Preview scale mode">
+                <button type="button" class="md-scale-seg-btn is-active" data-scale-mode="fit" aria-pressed="true">Fit</button>
+                <button type="button" class="md-scale-seg-btn" data-scale-mode="actual" aria-pressed="false">1:1 Actual</button>
+              </div>
+              <button type="button" class="md-scale-cal-btn" id="md-btn-calibrate">
+                Calibrate Monitor (<span id="md-cal-btn-ppi">96 PPI</span>)
+              </button>
+              <span class="md-scale-pan-hint" id="md-scale-pan-hint" hidden>Drag canvas to pan</span>
+            </div>
+          </div>
+
+          <!-- Mobile-only 4-Tab Panel Switcher (kept inside sticky wrapper so it is never occluded) -->
+          <div class="md-mobile-tabs" role="tablist" aria-label="Mat designer controls">
+            <button type="button" class="md-mobile-tab is-active" role="tab" aria-selected="true" data-mobile-target="print">Print</button>
+            <button type="button" class="md-mobile-tab" role="tab" aria-selected="false" data-mobile-target="frame">Frame</button>
+            <button type="button" class="md-mobile-tab" role="tab" aria-selected="false" data-mobile-target="style">Style</button>
+            <button type="button" class="md-mobile-tab" role="tab" aria-selected="false" data-mobile-target="cut">Cut</button>
+          </div>
+        </div>
+
+        <!-- Quick-Start Scenario Presets (NA + Europe) -->
+        <div class="md-presets-wrap">
+          <span class="md-presets-label">Presets:</span>
+          <div class="md-presets-bar" id="md-presets-bar"></div>
+        </div>
+
+        <!-- Stop-Bar Cut Summary & Live Diagnostics -->
+        <section class="md-cut-card" data-mobile-panel="cut" aria-label="Mat cutter stop-bar readout and checks">
+          <div class="md-cut-head">
+            <h2 id="md-cut-heading">Cut &amp; Border Summary (Front Orientation)</h2>
+            <span class="md-cut-sub" id="md-cut-blank-summary">Outer Blank: &mdash; &middot; Window: &mdash;</span>
+          </div>
+
+          <div class="md-cut-grid">
+            <div class="md-cut-cell">
+              <span class="md-cut-label" id="md-lbl-top">Top</span>
+              <strong class="md-cut-val" id="md-val-top">&mdash;</strong>
+              <span class="md-cut-alt" id="md-alt-top">&mdash;</span>
+            </div>
+            <div class="md-cut-cell">
+              <span class="md-cut-label" id="md-lbl-bottom">Bottom</span>
+              <strong class="md-cut-val" id="md-val-bottom">&mdash;</strong>
+              <span class="md-cut-alt" id="md-alt-bottom">&mdash;</span>
+            </div>
+            <div class="md-cut-cell">
+              <span class="md-cut-label" id="md-lbl-left">Left</span>
+              <strong class="md-cut-val" id="md-val-left">&mdash;</strong>
+              <span class="md-cut-alt" id="md-alt-left">&mdash;</span>
+            </div>
+            <div class="md-cut-cell">
+              <span class="md-cut-label" id="md-lbl-right">Right</span>
+              <strong class="md-cut-val" id="md-val-right">&mdash;</strong>
+              <span class="md-cut-alt" id="md-alt-right">&mdash;</span>
+            </div>
+          </div>
+
+          <div class="md-diagnostics" id="md-diagnostics" aria-live="polite"></div>
+        </section>
+      </div>
+
+      <!-- Right Column: Controls -->
+      <aside class="md-controls-col" aria-label="Mat design parameters">
+        <!-- 01. Print & Opening -->
+        <section class="md-card" data-mobile-panel="print">
+          <div class="md-card-head">
+            <h2>01. Print &amp; Opening</h2>
+          </div>
+
+          <div class="md-field">
+            <label for="md-title-input">Print Title <span class="md-opt">(for cut sheet)</span></label>
+            <input type="text" id="md-title-input" class="md-input" placeholder="e.g. Kashgar Morning, 2024" maxlength="80">
+          </div>
+
+          <div class="md-field">
+            <label for="md-paper-preset">Paper Size</label>
+            <select id="md-paper-preset" class="md-select"></select>
+          </div>
+
+          <div class="md-pair">
+            <div class="md-field">
+              <label for="md-paper-w">Paper W (<span data-unit-lbl>in</span>)</label>
+              <input type="number" id="md-paper-w" class="md-input md-mono" min="1" step="0.0625">
+            </div>
+            <div class="md-field">
+              <label for="md-paper-h">Paper H (<span data-unit-lbl>in</span>)</label>
+              <input type="number" id="md-paper-h" class="md-input md-mono" min="1" step="0.0625">
+            </div>
+          </div>
+
+          <div class="md-pair-head">
+            <span class="md-sub-label">Inked Image Area</span>
+            <div class="md-mini-actions">
+              <button type="button" class="md-mini-btn" id="md-btn-img-border" title="Set image area to ~80% of paper (classic darkroom borders)">Bordered</button>
+              <button type="button" class="md-mini-btn" id="md-btn-img-full" title="Match image area to full paper sheet (full-bleed)">Full Bleed</button>
+            </div>
+          </div>
+          <div class="md-pair">
+            <div class="md-field">
+              <label for="md-image-w">Image W (<span data-unit-lbl>in</span>)</label>
+              <input type="number" id="md-image-w" class="md-input md-mono" min="0.5" step="0.0625">
+            </div>
+            <div class="md-field">
+              <label for="md-image-h">Image H (<span data-unit-lbl>in</span>)</label>
+              <input type="number" id="md-image-h" class="md-input md-mono" min="0.5" step="0.0625">
+            </div>
+          </div>
+
+          <div class="md-field">
+            <span class="md-sub-label">Mount Style</span>
+            <div class="md-segmented md-segmented-full" role="group" aria-label="Mount style">
+              <button type="button" class="md-seg-btn is-active" data-mount="overlap" aria-pressed="true">Overlap</button>
+              <button type="button" class="md-seg-btn" data-mount="reveal" aria-pressed="false">Border Reveal</button>
+            </div>
+          </div>
+
+          <div id="md-overlap-fields">
+            <div class="md-field">
+              <label for="md-overlap">Overlap per Side (<span data-unit-lbl>in</span>)</label>
+              <input type="number" id="md-overlap" class="md-input md-mono" min="0" step="0.0625">
+              <div class="md-chip-row" id="md-overlap-chips"></div>
+            </div>
+          </div>
+
+          <div id="md-reveal-fields" hidden>
+            <div class="md-pair">
+              <div class="md-field">
+                <label for="md-reveal-side">Left / Right (<span data-unit-lbl>in</span>)</label>
+                <input type="number" id="md-reveal-side" class="md-input md-mono" min="0" step="0.0625">
+              </div>
+              <div class="md-field">
+                <label for="md-reveal-top">Top Reveal (<span data-unit-lbl>in</span>)</label>
+                <input type="number" id="md-reveal-top" class="md-input md-mono" min="0" step="0.0625">
+              </div>
+            </div>
+            <div class="md-field">
+              <label for="md-reveal-bottom">Bottom Reveal (<span data-unit-lbl>in</span>)</label>
+              <input type="number" id="md-reveal-bottom" class="md-input md-mono" min="0" step="0.0625">
+            </div>
+          </div>
+        </section>
+
+        <!-- 02. Frame & Proportions -->
+        <section class="md-card" data-mobile-panel="frame">
+          <div class="md-card-head">
+            <h2>02. Frame &amp; Proportions</h2>
+          </div>
+
+          <div class="md-field">
+            <label for="md-frame-preset">Frame / Outer Mat Size</label>
+            <select id="md-frame-preset" class="md-select"></select>
+          </div>
+
+          <div class="md-pair">
+            <div class="md-field">
+              <label for="md-frame-w">Frame W (<span data-unit-lbl>in</span>)</label>
+              <input type="number" id="md-frame-w" class="md-input md-mono" min="2" step="0.0625">
+            </div>
+            <div class="md-field">
+              <label for="md-frame-h">Frame H (<span data-unit-lbl>in</span>)</label>
+              <input type="number" id="md-frame-h" class="md-input md-mono" min="2" step="0.0625">
+            </div>
+          </div>
+
+          <p class="md-fit-note">
+            <strong>Fit tip:</strong> Cut the outer blank to exact frame dimensions&mdash;or trim ~1/16&Prime; (1&ndash;2&nbsp;mm) smaller if your frame channel is tight, rather than leaving extra material that can bow.
+          </p>
+
+          <div class="md-field">
+            <span class="md-sub-label">Vertical Balance</span>
+            <div class="md-segmented md-segmented-full" role="group" aria-label="Border balance mode">
+              <button type="button" class="md-seg-btn is-active" data-balance="optical" aria-pressed="true">Optical</button>
+              <button type="button" class="md-seg-btn" data-balance="centered" aria-pressed="false">Centered</button>
+              <button type="button" class="md-seg-btn" data-balance="custom" aria-pressed="false">Custom</button>
+            </div>
+          </div>
+
+          <div id="md-optical-fields" class="md-slider-box">
+            <div class="md-slider-meta">
+              <label for="md-bottom-weight">Bottom Weight Extra</label>
+              <output id="md-bottom-weight-out">+1"</output>
+            </div>
+            <input type="range" id="md-bottom-weight" min="0" max="4" step="0.0625" value="1">
+            <div class="md-slider-ends">
+              <span>0 (Centered)</span>
+              <button type="button" class="md-link-btn" id="md-btn-gallery-weight">Gallery Default</button>
+            </div>
+          </div>
+
+          <div id="md-custom-fields" hidden>
+            <div class="md-pair">
+              <div class="md-field">
+                <label for="md-custom-top">Top Margin (<span data-unit-lbl>in</span>)</label>
+                <input type="number" id="md-custom-top" class="md-input md-mono" min="0" step="0.0625">
+              </div>
+              <div class="md-field">
+                <label for="md-custom-left">Left Margin (<span data-unit-lbl>in</span>)</label>
+                <input type="number" id="md-custom-left" class="md-input md-mono" min="0" step="0.0625">
+              </div>
+            </div>
+            <button type="button" class="md-mini-btn" id="md-btn-center-h">Center Horizontally</button>
+          </div>
+
+          <details class="md-tolerances">
+            <summary>Frame Tolerances</summary>
+            <div class="md-tol-body">
+              <div class="md-field md-field-inline">
+                <label for="md-rabbet">Rabbet Lip (<span data-unit-lbl>in</span>)</label>
+                <input type="number" id="md-rabbet" class="md-input md-mono md-input-xs" min="0" step="0.0625">
+              </div>
+              <p class="md-fit-note md-fit-note-compact">
+                Amount of the mat&rsquo;s outer edge hidden behind the frame lip (typically 1/4&Prime; or 6&nbsp;mm).
+              </p>
+            </div>
+          </details>
+        </section>
+
+        <!-- 03. Board & Gallery Style -->
+        <section class="md-card" data-mobile-panel="style">
+          <div class="md-card-head">
+            <h2>03. Board &amp; Gallery Style</h2>
+          </div>
+
+          <div class="md-field">
+            <span class="md-sub-label">Mat Board Thickness</span>
+            <div class="md-segmented md-segmented-full" role="group" aria-label="Mat board thickness">
+              <button type="button" class="md-seg-btn is-active" data-ply="4-ply" aria-pressed="true">4-Ply (1.4 mm)</button>
+              <button type="button" class="md-seg-btn" data-ply="8-ply" aria-pressed="false">8-Ply (2.8 mm)</button>
+            </div>
+          </div>
+
+          <div class="md-field">
+            <span class="md-sub-label">Mat Tone: <strong id="md-mat-color-name">Natural White</strong></span>
+            <div class="md-swatch-row" id="md-mat-swatches" role="radiogroup" aria-label="Mat board color"></div>
+          </div>
+
+          <div class="md-field">
+            <span class="md-sub-label">Frame Finish: <strong id="md-frame-style-name">Black</strong></span>
+            <div class="md-swatch-row" id="md-frame-swatches" role="radiogroup" aria-label="Frame finish"></div>
+          </div>
+
+          <div class="md-field" id="md-photo-fit-field" hidden>
+            <span class="md-sub-label">Uploaded Photo Fit</span>
+            <div class="md-segmented md-segmented-full" role="group" aria-label="Uploaded photo fit">
+              <button type="button" class="md-seg-btn is-active" data-fit="cover" aria-pressed="true">Fill Area</button>
+              <button type="button" class="md-seg-btn" data-fit="contain" aria-pressed="false">Fit Inside</button>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- Concise Reference Guide -->
+    <section class="md-guide">
+      <h2>Analog Mat-Cutting Principles</h2>
+      <div class="md-guide-grid">
+        <div class="md-guide-item">
+          <h3>Optical Bottom Weighting</h3>
+          <p>
+            A mathematically centered mat often appears to droop slightly low on a gallery wall. Adding extra margin to the bottom border&mdash;typically 10&ndash;18% of your vertical border space&mdash;restores visual equilibrium.
+          </p>
+        </div>
+        <div class="md-guide-item">
+          <h3>Overmat vs. Border Reveal</h3>
+          <p>
+            Standard overmats overlap the image edges by 1/8&Prime; (3&ndash;4&nbsp;mm) to hold the print flat under humidity changes. Switch to <em>Border Reveal</em> to show a clean fiber paper margin or black negative-carrier edge with extra room below for pencil signing.
+          </p>
+        </div>
+        <div class="md-guide-item">
+          <h3>Why Cut Face-Down</h3>
+          <p>
+            Most handheld and rail mat cutters bevel outward from the back of the board so pencil layout marks stay hidden inside the frame. Use the mirrored <strong>Back Blueprint</strong> before marking to avoid swapping left and right borders.
+          </p>
+        </div>
+        <div class="md-guide-item">
+          <h3>NA &amp; European Standards</h3>
+          <p>
+            North American frames follow imperial ratios (11&times;14&Prime;, 16&times;20&Prime;) measured in 1/16&Prime; ticks. European galleries standardize on metric photo sizes (30&times;40&nbsp;cm, 40&times;50&nbsp;cm, 50&times;70&nbsp;cm) and ISO A-series (A4, A3, A2) snapped to 1&nbsp;mm.
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- On-Screen Preview Banner (hidden in editor and @media print) -->
+  <div class="md-preview-banner" id="md-preview-banner">
+    <span>Workshop Cut Sheet Preview &mdash; formatted for 1-page US Letter &amp; A4 printing</span>
+    <div class="md-preview-actions">
+      <button type="button" class="md-btn md-btn-sm" id="md-btn-exit-preview">Back to Designer</button>
+      <button type="button" class="md-btn md-btn-sm md-btn-primary" id="md-btn-print-from-preview">Print / Save PDF</button>
+    </div>
+  </div>
+
+  <!-- Printable 1-Page Workshop Cut Sheet -->
+  <article class="md-print-sheet" id="md-print-sheet" aria-label="Printable mat cutting workshop sheet">
+    <header class="md-sh-head">
+      <div>
+        <div class="md-sh-kicker">ZJ Wang Photography &middot; Mat Cutting Workshop Blueprint</div>
+        <h2 class="md-sh-title" id="md-sh-title">Archival Overmat Cut Sheet</h2>
+      </div>
+      <div class="md-sh-meta">
+        <div id="md-sh-date"></div>
+        <div id="md-sh-mode">Single Window Mat</div>
+      </div>
+    </header>
+
+    <section class="md-sh-specs" id="md-sh-specs"></section>
+
+    <section class="md-sh-table-wrap">
+      <h3>Stop-Bar Settings (Mark on Back of Board, Face Down)</h3>
+      <div class="md-sh-table-scroll">
+        <table class="md-sh-table" id="md-sh-table"></table>
+      </div>
+    </section>
+
+    <figure class="md-sh-blueprint" id="md-sh-blueprint"></figure>
+
+    <div class="md-sh-alerts" id="md-sh-alerts"></div>
+
+    <section class="md-sh-checklist">
+      <h3>Cutting Checklist</h3>
+      <ol>
+        <li><span class="md-box"></span> Cut outer mat blank to <strong id="md-sh-chk-outer">&mdash;</strong> (trim ~1/16&Prime; / 1&ndash;2&nbsp;mm smaller if your frame channel is tight, rather than leaving extra material that can bow; check square corners with framing square).</li>
+        <li><span class="md-box"></span> Flip board <strong>face-down</strong> with the weighted bottom edge toward you as shown above.</li>
+        <li><span class="md-box"></span> Pencil light intersection lines using the <strong>Back-of-Mat</strong> distances; confirm window measures <strong id="md-sh-chk-win">&mdash;</strong>.</li>
+        <li><span class="md-box"></span> Test-cut scrap strip to check fresh bevel blade depth and zero overcut / undercut.</li>
+        <li><span class="md-box"></span> Cut all 4 bevel sides stopping cleanly at each <strong>&#8853;</strong> corner mark, then T-hinge print along top edge with archival paper tape.</li>
+      </ol>
+    </section>
+  </article>
+
+  <!-- Monitor Physical Scale Calibration Modal -->
+  <div class="md-cal-backdrop" id="md-cal-modal" role="dialog" aria-modal="true" aria-labelledby="md-cal-title" hidden>
+    <div class="md-cal-dialog">
+      <div class="md-cal-head">
+        <div>
+          <h2 id="md-cal-title">Calibrate Monitor Scale</h2>
+          <p class="md-cal-sub">Hold a standard credit card (85.6 &times; 54&nbsp;mm / 3&nbsp;3/8&Prime; &times; 2&nbsp;1/8&Prime;) against the screen and match the outline 1:1.</p>
+        </div>
+        <button type="button" class="md-cal-close" id="md-cal-close" aria-label="Close calibration dialog">&times;</button>
+      </div>
+
+      <div class="md-cal-stage">
+        <div class="md-cal-card" id="md-cal-card" aria-label="Credit card calibration target">
+          <div class="md-cal-chip"></div>
+          <div class="md-cal-card-label">
+            <strong>CREDIT CARD</strong>
+            <span>85.6 &times; 54.0 mm</span>
+          </div>
+        </div>
+        <div class="md-cal-ruler-wrap">
+          <div class="md-cal-ruler" id="md-cal-ruler"></div>
+        </div>
+      </div>
+
+      <div class="md-cal-slider-row">
+        <label for="md-cal-slider">Effective Display Scale</label>
+        <output id="md-cal-ppi-out">96.0 PPI</output>
+      </div>
+      <input type="range" id="md-cal-slider" min="60" max="200" step="0.5" value="96">
+      <div class="md-cal-meta" id="md-cal-screen-info"></div>
+
+      <div class="md-cal-presets-label">Quick Display Presets</div>
+      <div class="md-cal-presets" id="md-cal-presets"></div>
+
+      <div class="md-cal-actions">
+        <button type="button" class="md-btn md-btn-sm" id="md-cal-reset">Reset 96 PPI</button>
+        <button type="button" class="md-btn md-btn-sm md-btn-primary" id="md-cal-done">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+{{ end }}
+
+{{ define "scripts" }}
+  {{- $math := resources.Get "js/mat-designer-math.js" -}}
+  {{- $render := resources.Get "js/mat-designer-renderer.js" -}}
+  {{- $app := resources.Get "js/mat-designer-app.js" -}}
+  {{- $bundle := slice $math $render $app | resources.Concat "js/mat-designer.bundle.js" | minify | fingerprint -}}
+  <script src="{{ $bundle.RelPermalink }}" defer></script>
+{{ end }}

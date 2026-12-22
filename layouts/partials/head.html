@@ -27,6 +27,10 @@
   {{- $dlCss := resources.Get "css/darkroom-log.css" | minify | fingerprint -}}
   <link rel="stylesheet" href="{{ $dlCss.RelPermalink }}">
 {{- end -}}
+{{- if eq .Params.layout "mat-designer" -}}
+  {{- $mdCss := resources.Get "css/mat-designer.css" | minify | fingerprint -}}
+  <link rel="stylesheet" href="{{ $mdCss.RelPermalink }}">
+{{- end -}}
 {{- with .OutputFormats.Get "RSS" }}
 <link rel="alternate" type="application/rss+xml" title="{{ $.Site.Title }}" href="{{ .Permalink }}">
 {{- end }}
