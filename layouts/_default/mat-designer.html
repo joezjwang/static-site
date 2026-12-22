@@ -7,7 +7,7 @@
         <div>
           <h1 class="md-title">Mat Board Designer</h1>
           <p class="md-subtitle">
-            Archival Overmat Proportions &middot; Face-Down Cutting Blueprint &middot; NA &amp; European Sizes
+            Archival Overmat Proportions &middot; Face-Down Cutting Blueprint &middot; Imperial &amp; Metric Sizes
           </p>
         </div>
         <div class="md-header-actions" role="toolbar" aria-label="Cut sheet actions">
@@ -23,7 +23,7 @@
       <div class="md-utility-bar">
         <div class="md-util-group">
           <div class="md-segmented" role="group" aria-label="Measurement unit">
-            <button type="button" class="md-seg-btn is-active" data-unit="in" aria-pressed="true">in (1/16&Prime;)</button>
+            <button type="button" class="md-seg-btn is-active" data-unit="in" aria-pressed="true">in</button>
             <button type="button" class="md-seg-btn" data-unit="mm" aria-pressed="false">mm</button>
           </div>
           <label class="md-check-pill">
@@ -119,53 +119,13 @@
             </div>
           </div>
 
-          <!-- Mobile-only 4-Tab Panel Switcher (kept inside sticky wrapper so it is never occluded) -->
+          <!-- Mobile-only 3-Tab Panel Switcher (kept inside sticky wrapper so it is never occluded) -->
           <div class="md-mobile-tabs" role="tablist" aria-label="Mat designer controls">
             <button type="button" class="md-mobile-tab is-active" role="tab" aria-selected="true" data-mobile-target="print">Print</button>
             <button type="button" class="md-mobile-tab" role="tab" aria-selected="false" data-mobile-target="frame">Frame</button>
             <button type="button" class="md-mobile-tab" role="tab" aria-selected="false" data-mobile-target="style">Style</button>
-            <button type="button" class="md-mobile-tab" role="tab" aria-selected="false" data-mobile-target="cut">Cut</button>
           </div>
         </div>
-
-        <!-- Quick-Start Scenario Presets (NA + Europe) -->
-        <div class="md-presets-wrap">
-          <span class="md-presets-label">Presets:</span>
-          <div class="md-presets-bar" id="md-presets-bar"></div>
-        </div>
-
-        <!-- Stop-Bar Cut Summary & Live Diagnostics -->
-        <section class="md-cut-card" data-mobile-panel="cut" aria-label="Mat cutter stop-bar readout and checks">
-          <div class="md-cut-head">
-            <h2 id="md-cut-heading">Cut &amp; Border Summary (Front Orientation)</h2>
-            <span class="md-cut-sub" id="md-cut-blank-summary">Outer Blank: &mdash; &middot; Window: &mdash;</span>
-          </div>
-
-          <div class="md-cut-grid">
-            <div class="md-cut-cell">
-              <span class="md-cut-label" id="md-lbl-top">Top</span>
-              <strong class="md-cut-val" id="md-val-top">&mdash;</strong>
-              <span class="md-cut-alt" id="md-alt-top">&mdash;</span>
-            </div>
-            <div class="md-cut-cell">
-              <span class="md-cut-label" id="md-lbl-bottom">Bottom</span>
-              <strong class="md-cut-val" id="md-val-bottom">&mdash;</strong>
-              <span class="md-cut-alt" id="md-alt-bottom">&mdash;</span>
-            </div>
-            <div class="md-cut-cell">
-              <span class="md-cut-label" id="md-lbl-left">Left</span>
-              <strong class="md-cut-val" id="md-val-left">&mdash;</strong>
-              <span class="md-cut-alt" id="md-alt-left">&mdash;</span>
-            </div>
-            <div class="md-cut-cell">
-              <span class="md-cut-label" id="md-lbl-right">Right</span>
-              <strong class="md-cut-val" id="md-val-right">&mdash;</strong>
-              <span class="md-cut-alt" id="md-alt-right">&mdash;</span>
-            </div>
-          </div>
-
-          <div class="md-diagnostics" id="md-diagnostics" aria-live="polite"></div>
-        </section>
       </div>
 
       <!-- Right Column: Controls -->
@@ -197,21 +157,51 @@
             </div>
           </div>
 
-          <div class="md-pair-head">
-            <span class="md-sub-label">Inked Image Area</span>
-            <div class="md-mini-actions">
-              <button type="button" class="md-mini-btn" id="md-btn-img-border" title="Set image area to ~80% of paper (classic darkroom borders)">Bordered</button>
-              <button type="button" class="md-mini-btn" id="md-btn-img-full" title="Match image area to full paper sheet (full-bleed)">Full Bleed</button>
+          <div class="md-subpanel">
+            <div class="md-subpanel-head">
+              <span class="md-sub-label">Inked Image Area</span>
             </div>
-          </div>
-          <div class="md-pair">
-            <div class="md-field">
-              <label for="md-image-w">Image W (<span data-unit-lbl>in</span>)</label>
-              <input type="number" id="md-image-w" class="md-input md-mono" min="0.5" step="0.0625">
+            <div class="md-preset-row">
+              <span class="md-preset-row-lbl">Size preset:</span>
+              <button type="button" class="md-mini-btn" id="md-btn-img-border" title="Sets Image W &amp; H to 80% of paper and centers it">Bordered (Centered)</button>
+              <button type="button" class="md-mini-btn" id="md-btn-img-full" title="Matches Image W &amp; H to full paper sheet">Full Bleed</button>
             </div>
-            <div class="md-field">
-              <label for="md-image-h">Image H (<span data-unit-lbl>in</span>)</label>
-              <input type="number" id="md-image-h" class="md-input md-mono" min="0.5" step="0.0625">
+            <div class="md-pair">
+              <div class="md-field">
+                <label for="md-image-w">Image W (<span data-unit-lbl>in</span>)</label>
+                <input type="number" id="md-image-w" class="md-input md-mono" min="0.5" step="0.0625">
+              </div>
+              <div class="md-field">
+                <label for="md-image-h">Image H (<span data-unit-lbl>in</span>)</label>
+                <input type="number" id="md-image-h" class="md-input md-mono" min="0.5" step="0.0625">
+              </div>
+            </div>
+
+            <div class="md-field md-img-pos-field">
+              <span class="md-sub-label">Image Position on Paper</span>
+              <div class="md-segmented md-segmented-full" role="group" aria-label="Inked image position on paper">
+                <button type="button" class="md-seg-btn is-active" data-img-pos="centered" aria-pressed="true">Centered</button>
+                <button type="button" class="md-seg-btn" data-img-pos="custom" aria-pressed="false">Off-Center</button>
+              </div>
+            </div>
+
+            <div id="md-img-offset-fields" hidden>
+              <div class="md-pair">
+                <div class="md-field">
+                  <label for="md-img-paper-top">From Paper Top (<span data-unit-lbl>in</span>)</label>
+                  <input type="number" id="md-img-paper-top" class="md-input md-mono" min="0" step="0.0625">
+                </div>
+                <div class="md-field">
+                  <label for="md-img-paper-left">From Paper Left (<span data-unit-lbl>in</span>)</label>
+                  <input type="number" id="md-img-paper-left" class="md-input md-mono" min="0" step="0.0625">
+                </div>
+              </div>
+              <div class="md-offset-rem" id="md-img-paper-rem"></div>
+              <div class="md-offset-actions">
+                <button type="button" class="md-mini-btn" id="md-btn-img-center-h">Center H</button>
+                <button type="button" class="md-mini-btn md-suggest-btn" id="md-btn-suggest-pos">Suggest Mat Position</button>
+              </div>
+              <p class="md-suggest-hint" id="md-suggest-hint"></p>
             </div>
           </div>
 
@@ -358,42 +348,11 @@
         </section>
       </aside>
     </div>
-
-    <!-- Concise Reference Guide -->
-    <section class="md-guide">
-      <h2>Analog Mat-Cutting Principles</h2>
-      <div class="md-guide-grid">
-        <div class="md-guide-item">
-          <h3>Optical Bottom Weighting</h3>
-          <p>
-            A mathematically centered mat often appears to droop slightly low on a gallery wall. Adding extra margin to the bottom border&mdash;typically 10&ndash;18% of your vertical border space&mdash;restores visual equilibrium.
-          </p>
-        </div>
-        <div class="md-guide-item">
-          <h3>Overmat vs. Border Reveal</h3>
-          <p>
-            Standard overmats overlap the image edges by 1/8&Prime; (3&ndash;4&nbsp;mm) to hold the print flat under humidity changes. Switch to <em>Border Reveal</em> to show a clean fiber paper margin or black negative-carrier edge with extra room below for pencil signing.
-          </p>
-        </div>
-        <div class="md-guide-item">
-          <h3>Why Cut Face-Down</h3>
-          <p>
-            Most handheld and rail mat cutters bevel outward from the back of the board so pencil layout marks stay hidden inside the frame. Use the mirrored <strong>Back Blueprint</strong> before marking to avoid swapping left and right borders.
-          </p>
-        </div>
-        <div class="md-guide-item">
-          <h3>NA &amp; European Standards</h3>
-          <p>
-            North American frames follow imperial ratios (11&times;14&Prime;, 16&times;20&Prime;) measured in 1/16&Prime; ticks. European galleries standardize on metric photo sizes (30&times;40&nbsp;cm, 40&times;50&nbsp;cm, 50&times;70&nbsp;cm) and ISO A-series (A4, A3, A2) snapped to 1&nbsp;mm.
-          </p>
-        </div>
-      </div>
-    </section>
   </div>
 
   <!-- On-Screen Preview Banner (hidden in editor and @media print) -->
   <div class="md-preview-banner" id="md-preview-banner">
-    <span>Workshop Cut Sheet Preview &mdash; formatted for 1-page US Letter &amp; A4 printing</span>
+    <span>Workshop Cut Sheet Preview &mdash; formatted for 1-page Letter &amp; A4 printing</span>
     <div class="md-preview-actions">
       <button type="button" class="md-btn md-btn-sm" id="md-btn-exit-preview">Back to Designer</button>
       <button type="button" class="md-btn md-btn-sm md-btn-primary" id="md-btn-print-from-preview">Print / Save PDF</button>

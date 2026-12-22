@@ -418,7 +418,7 @@
       var useIn = state.unit === 'in';
       return {
         id: ref.id,
-        label: useIn ? 'US LETTER' : 'A4 SHEET',
+        label: useIn ? 'LETTER SHEET' : 'A4 SHEET',
         subLabel: useIn ? '8 1/2" × 11"' : '210 × 297 mm',
         w: useIn ? ref.wIn : ref.w,
         h: useIn ? ref.hIn : ref.h
@@ -677,9 +677,14 @@
 
     var outerW = calc.mm.outerW;
     var outerH = calc.mm.outerH;
-    var framePadMm = frame.widthMm;
-    var totalMmW = outerW + framePadMm * 2;
-    var totalMmH = outerH + framePadMm * 2;
+    var rabbetMm = calc.mm.rabbet;
+    var hasFrame = frame.widthMm > 0;
+    var ghostFrame = !hasFrame && state.showRabbet && rabbetMm > 0;
+    var faceWidthMm = hasFrame ? frame.widthMm : (ghostFrame ? 16 : 0);
+    // Physical frame overhangs outside the mat edge by (faceWidth - rabbet)
+    var overhangMm = faceWidthMm > 0 ? Math.max(0, faceWidthMm - rabbetMm) : 0;
+    var totalMmW = outerW + overhangMm * 2;
+    var totalMmH = outerH + overhangMm * 2;
 
     var refGapMm = ref ? Math.max(36, totalMmW * 0.09) : 0;
     var refRightPadMm = ref ? 20 : 0;
@@ -748,9 +753,11 @@
 
     var matPxW = outerW * scale;
     var matPxH = outerH * scale;
-    var framePx = framePadMm * scale;
-    var totalPxW = matPxW + framePx * 2;
-    var totalPxH = matPxH + framePx * 2;
+    var rPx = rabbetMm * scale;
+    var framePx = faceWidthMm > 0 ? Math.max(rPx + 3, faceWidthMm * scale) : 0;
+    var overhangPx = faceWidthMm > 0 ? Math.max(0, framePx - rPx) : 0;
+    var totalPxW = matPxW + overhangPx * 2;
+    var totalPxH = matPxH + overhangPx * 2;
 
     var combinedPxW = totalPxW + (ref ? (refGapPx + refPxW) : 0);
     var fx = (W - combinedPxW) / 2;
@@ -759,73 +766,34 @@
     if (actualMode) {
       fy = topPad + Math.max(0, (H - topPad - botPad - totalPxH) / 2);
     }
-    var mx = fx + framePx;
-    var my = fy + framePx;
+    var mx = fx + overhangPx;
+    var my = fy + overhangPx;
+    var sightX = mx + rPx;
+    var sightY = my + rPx;
+    var sightW = Math.max(0, matPxW - rPx * 2);
+    var sightH = Math.max(0, matPxH - rPx * 2);
 
-    // Wall drop shadow
+    // Wall drop shadow behind frame (or mat if frameless)
     ctx.save();
     ctx.shadowColor = 'rgba(0, 0, 0, 0.24)';
     ctx.shadowBlur = 22;
     ctx.shadowOffsetX = 0;
     ctx.shadowOffsetY = 9;
-    ctx.fillStyle = frame.widthMm > 0 ? frame.outer : mat.hex;
-    ctx.fillRect(fx, fy, totalPxW, totalPxH);
+    ctx.fillStyle = hasFrame ? frame.outer : mat.hex;
+    if (hasFrame) {
+      ctx.fillRect(fx, fy, totalPxW, totalPxH);
+    } else {
+      ctx.fillRect(mx, my, matPxW, matPxH);
+    }
     ctx.restore();
 
-    // Frame moulding with mitered depth feel
-    if (frame.widthMm > 0) {
-      ctx.fillStyle = frame.outer;
-      ctx.fillRect(fx, fy, totalPxW, totalPxH);
-
-      var rim = Math.max(1.5, framePx * 0.22);
-      ctx.fillStyle = frame.mid;
-      ctx.fillRect(fx + rim, fy + rim, totalPxW - rim * 2, totalPxH - rim * 2);
-
-      // Subtle corner miter lines
-      ctx.strokeStyle = 'rgba(0,0,0,0.22)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(fx, fy); ctx.lineTo(mx, my);
-      ctx.moveTo(fx + totalPxW, fy); ctx.lineTo(mx + matPxW, my);
-      ctx.moveTo(fx, fy + totalPxH); ctx.lineTo(mx, my + matPxH);
-      ctx.moveTo(fx + totalPxW, fy + totalPxH); ctx.lineTo(mx + matPxW, my + matPxH);
-      ctx.stroke();
-
-      // Inner rabbet lip shadow
-      ctx.strokeStyle = frame.inner;
-      ctx.lineWidth = Math.max(1.2, framePx * 0.14);
-      ctx.strokeRect(mx - ctx.lineWidth / 2, my - ctx.lineWidth / 2, matPxW + ctx.lineWidth, matPxH + ctx.lineWidth);
-
-      // Subtle hairline outer outline for light/white frames against gallery wall
-      if (frame.id === 'white') {
-        ctx.strokeStyle = 'rgba(0,0,0,0.22)';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(fx + 0.5, fy + 0.5, totalPxW - 1, totalPxH - 1);
-      }
-    } else {
+    // Full mat board surface (drawn underneath frame moulding so rabbet physically covers outer edge!)
+    ctx.fillStyle = mat.hex;
+    ctx.fillRect(mx, my, matPxW, matPxH);
+    if (!hasFrame && !ghostFrame) {
       ctx.strokeStyle = 'rgba(0,0,0,0.18)';
       ctx.lineWidth = 1;
       ctx.strokeRect(mx, my, matPxW, matPxH);
-    }
-
-    // Mat board surface
-    ctx.fillStyle = mat.hex;
-    ctx.fillRect(mx, my, matPxW, matPxH);
-
-    // Subtle inner shadow cast by frame onto mat board
-    if (frame.widthMm > 0) {
-      var lipShadow = Math.max(3, Math.min(8, framePx * 0.28));
-      var sgTop = ctx.createLinearGradient(0, my, 0, my + lipShadow);
-      sgTop.addColorStop(0, 'rgba(0,0,0,0.18)');
-      sgTop.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = sgTop;
-      ctx.fillRect(mx, my, matPxW, lipShadow);
-
-      var sgLeft = ctx.createLinearGradient(mx, 0, mx + lipShadow, 0);
-      sgLeft.addColorStop(0, 'rgba(0,0,0,0.12)');
-      sgLeft.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = sgLeft;
-      ctx.fillRect(mx, my, lipShadow, matPxH);
     }
 
     // Window opening geometry
@@ -928,7 +896,7 @@
           ctx.textAlign = 'left';
           ctx.fillText('1/10', Math.max(bx + 4, ix), sigY);
           ctx.textAlign = 'right';
-          ctx.fillText('Z. Wang', Math.min(bx + bw - 4, ix + iw), sigY);
+          ctx.fillText('Signature', Math.min(bx + bw - 4, ix + iw), sigY);
         }
       }
 
@@ -948,29 +916,105 @@
 
       ctx.restore();
 
-      // Overlay: Frame Rabbet Lip Line (label tucked in bottom-left away from Top arrow)
-      if (state.showRabbet && calc.mm.rabbet > 0) {
-        var rPx = calc.mm.rabbet * scale;
+      // Physical frame moulding rails overlapping the outer rabbet edge of the mat
+      if (hasFrame) {
         ctx.save();
-        ctx.strokeStyle = 'rgba(180, 120, 20, 0.78)';
-        ctx.lineWidth = 1.1;
+        // Cut out inner sight opening so moulding sits cleanly over [mx..sightX] rabbet band
+        ctx.beginPath();
+        ctx.rect(fx, fy, totalPxW, totalPxH);
+        ctx.rect(sightX, sightY, sightW, sightH);
+        ctx.fillStyle = frame.outer;
+        ctx.fill('evenodd');
+
+        var rim = Math.max(1.5, framePx * 0.22);
+        ctx.beginPath();
+        ctx.rect(fx + rim, fy + rim, totalPxW - rim * 2, totalPxH - rim * 2);
+        ctx.rect(sightX, sightY, sightW, sightH);
+        ctx.fillStyle = frame.mid;
+        ctx.fill('evenodd');
+
+        // Corner miter lines
+        ctx.strokeStyle = 'rgba(0,0,0,0.22)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(fx, fy); ctx.lineTo(sightX, sightY);
+        ctx.moveTo(fx + totalPxW, fy); ctx.lineTo(sightX + sightW, sightY);
+        ctx.moveTo(fx, fy + totalPxH); ctx.lineTo(sightX, sightY + sightH);
+        ctx.moveTo(fx + totalPxW, fy + totalPxH); ctx.lineTo(sightX + sightW, sightY + sightH);
+        ctx.stroke();
+
+        // Inner sight edge lip
+        ctx.strokeStyle = frame.inner;
+        ctx.lineWidth = Math.max(1, framePx * 0.1);
+        ctx.strokeRect(sightX, sightY, sightW, sightH);
+
+        if (frame.id === 'white') {
+          ctx.strokeStyle = 'rgba(0,0,0,0.22)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(fx + 0.5, fy + 0.5, totalPxW - 1, totalPxH - 1);
+        }
+
+        // Subtle inner shadow cast by frame lip onto visible mat
+        var lipShadow = Math.max(3, Math.min(8, framePx * 0.26));
+        var sgTop = ctx.createLinearGradient(0, sightY, 0, sightY + lipShadow);
+        sgTop.addColorStop(0, 'rgba(0,0,0,0.18)');
+        sgTop.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = sgTop;
+        ctx.fillRect(sightX, sightY, sightW, lipShadow);
+
+        var sgLeft = ctx.createLinearGradient(sightX, 0, sightX + lipShadow, 0);
+        sgLeft.addColorStop(0, 'rgba(0,0,0,0.12)');
+        sgLeft.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = sgLeft;
+        ctx.fillRect(sightX, sightY, lipShadow, sightH);
+        ctx.restore();
+      } else if (ghostFrame) {
+        // Frameless mode + Rabbet toggle: show ghosted translucent frame moulding overlapping the outer rabbet
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(fx, fy, totalPxW, totalPxH);
+        ctx.rect(sightX, sightY, sightW, sightH);
+        ctx.fillStyle = 'rgba(36, 38, 42, 0.22)';
+        ctx.fill('evenodd');
+        ctx.strokeStyle = 'rgba(36, 38, 42, 0.5)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(fx, fy, totalPxW, totalPxH);
         ctx.setLineDash([4, 3]);
-        ctx.strokeRect(mx + rPx, my + rPx, matPxW - rPx * 2, matPxH - rPx * 2);
+        ctx.strokeRect(sightX, sightY, sightW, sightH);
         ctx.setLineDash([]);
+        ctx.restore();
+      }
+
+      // Overlay: Frame Rabbet X-Ray (shows exact hidden outer mat edge tucked behind the frame moulding!)
+      if (state.showRabbet && rPx > 0) {
+        var rabLineColor = (hasFrame && frame.id !== 'white') ? 'rgba(244, 192, 82, 0.92)' : 'rgba(180, 112, 16, 0.9)';
+        ctx.save();
+        // Translucent amber highlight over the overlapped rabbet channel [mx..sightX]
+        ctx.beginPath();
+        ctx.rect(mx, my, matPxW, matPxH);
+        ctx.rect(sightX, sightY, sightW, sightH);
+        ctx.fillStyle = 'rgba(244, 186, 66, 0.16)';
+        ctx.fill('evenodd');
+
+        // Dashed x-ray outline marking the hidden mat edge tucked behind the frame lip
+        ctx.strokeStyle = rabLineColor;
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 3]);
+        ctx.strokeRect(mx, my, matPxW, matPxH);
+        ctx.setLineDash([]);
+
         if (!compact && matPxW > 130) {
-          var rabLabel = 'RABBET ' + formatShort(calc.mm.rabbet, state);
+          var rabLabel = 'RABBET ' + formatShort(rabbetMm, state);
           ctx.font = '600 8.5px Raleway, sans-serif';
-          var rtx = mx + rPx + 4;
-          var rty = my + rPx + 3;
-          ctx.fillStyle = mat.isDark ? 'rgba(245, 204, 122, 0.92)' : 'rgba(148, 96, 12, 0.88)';
+          ctx.fillStyle = (hasFrame && frame.id !== 'white') ? 'rgba(248, 208, 112, 0.96)' : 'rgba(148, 92, 8, 0.92)';
           ctx.textAlign = 'left';
           ctx.textBaseline = 'top';
-          ctx.fillText(rabLabel, rtx, rty);
+          ctx.fillText(rabLabel, mx + 3, fy + 3);
         }
         ctx.restore();
       }
 
-      // Overlay: Paper X-Ray
+      // Overlay: Paper X-Ray (drawn over frame rails so off-center paper collisions are unmistakable)
       if (state.showPaperXray) {
         var xrayBad = calc.paperOverflowsOuter || calc.paperInRabbet || calc.status === 'error';
         var xrayColor = xrayBad ? '#c2362a' : '#295fbd';
@@ -993,7 +1037,7 @@
           ctx.fillRect(h2x - 3, py - 2, 6, 8);
         }
 
-        if (pw > 100) {
+        if (!compact && pw > 100) {
           drawPill(ctx, 'PAPER ' + formatShort(calc.mm.paperW, state) + ' × ' + formatShort(calc.mm.paperH, state), px + pw / 2, py + 12, {
             bg: 'rgba(255,255,255,0.92)',
             border: xrayColor,

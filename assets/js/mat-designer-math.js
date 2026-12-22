@@ -8,13 +8,13 @@
   var MM_PER_IN = 25.4;
 
   var PAPER_PRESETS = [
-    // North America (Imperial)
+    // Imperial (in)
     { id: 'na-5x7',    region: 'na', label: '5×7"',              w: 5 * MM_PER_IN,  h: 7 * MM_PER_IN },
     { id: 'na-8x10',   region: 'na', label: '8×10"',             w: 8 * MM_PER_IN,  h: 10 * MM_PER_IN },
     { id: 'na-11x14',  region: 'na', label: '11×14"',            w: 11 * MM_PER_IN, h: 14 * MM_PER_IN },
     { id: 'na-16x20',  region: 'na', label: '16×20"',            w: 16 * MM_PER_IN, h: 20 * MM_PER_IN },
     { id: 'na-20x24',  region: 'na', label: '20×24"',            w: 20 * MM_PER_IN, h: 24 * MM_PER_IN },
-    // Europe & ISO (Metric)
+    // Metric & ISO (cm)
     { id: 'eu-13x18',  region: 'eu', label: '13×18 cm',          w: 130, h: 180 },
     { id: 'eu-18x24',  region: 'eu', label: '18×24 cm',          w: 180, h: 240 },
     { id: 'eu-20x25',  region: 'eu', label: '20×25 cm',          w: 200, h: 250 },
@@ -27,29 +27,31 @@
   ];
 
   var FRAME_PRESETS = [
-    // North America (Imperial)
-    { id: 'na-8x10',   region: 'na',       label: '8×10"',              w: 8 * MM_PER_IN,  h: 10 * MM_PER_IN },
-    { id: 'na-11x14',  region: 'na',       label: '11×14"',             w: 11 * MM_PER_IN, h: 14 * MM_PER_IN },
-    { id: 'na-14x18',  region: 'na',       label: '14×18"',             w: 14 * MM_PER_IN, h: 18 * MM_PER_IN },
-    { id: 'na-16x20',  region: 'na',       label: '16×20"',             w: 16 * MM_PER_IN, h: 20 * MM_PER_IN },
-    { id: 'na-18x24',  region: 'na',       label: '18×24"',             w: 18 * MM_PER_IN, h: 24 * MM_PER_IN },
-    { id: 'na-20x24',  region: 'na',       label: '20×24"',             w: 20 * MM_PER_IN, h: 24 * MM_PER_IN },
-    { id: 'na-24x30',  region: 'na',       label: '24×30"',             w: 24 * MM_PER_IN, h: 30 * MM_PER_IN },
-    // Europe — Classic Photo & Gallery (cm)
-    { id: 'eu-18x24',  region: 'eu-photo', label: '18×24 cm',           w: 180, h: 240 },
-    { id: 'eu-24x30',  region: 'eu-photo', label: '24×30 cm',           w: 240, h: 300 },
-    { id: 'eu-30x40',  region: 'eu-photo', label: '30×40 cm',           w: 300, h: 400 },
-    { id: 'eu-40x50',  region: 'eu-photo', label: '40×50 cm',           w: 400, h: 500 },
-    { id: 'eu-50x70',  region: 'eu-photo', label: '50×70 cm',           w: 500, h: 700 },
-    { id: 'eu-60x80',  region: 'eu-photo', label: '60×80 cm',           w: 600, h: 800 },
-    { id: 'eu-70x100', region: 'eu-photo', label: '70×100 cm',          w: 700, h: 1000 },
-    // Europe — ISO A-Series & Square
-    { id: 'eu-a4',     region: 'eu-iso',   label: 'A4 (21×29.7 cm)',    w: 210, h: 297 },
-    { id: 'eu-a3',     region: 'eu-iso',   label: 'A3 (29.7×42 cm)',    w: 297, h: 420 },
-    { id: 'eu-a2',     region: 'eu-iso',   label: 'A2 (42×59.4 cm)',    w: 420, h: 594 },
-    { id: 'eu-a1',     region: 'eu-iso',   label: 'A1 (59.4×84.1 cm)',  w: 594, h: 841 },
-    { id: 'eu-30x30',  region: 'eu-iso',   label: '30×30 cm (Square)',  w: 300, h: 300 },
-    { id: 'eu-50x50',  region: 'eu-iso',   label: '50×50 cm (Square)',  w: 500, h: 500 }
+    // Imperial (in)
+    { id: 'na-8x10',   region: 'na', label: '8×10"',              w: 8 * MM_PER_IN,   h: 10 * MM_PER_IN },
+    { id: 'na-8.5x11', region: 'na', label: '8 1/2×11"',          w: 8.5 * MM_PER_IN, h: 11 * MM_PER_IN },
+    { id: 'na-11x14',  region: 'na', label: '11×14"',             w: 11 * MM_PER_IN,  h: 14 * MM_PER_IN },
+    { id: 'na-12x12',  region: 'na', label: '12×12" (Square)',    w: 12 * MM_PER_IN,  h: 12 * MM_PER_IN },
+    { id: 'na-14x18',  region: 'na', label: '14×18"',             w: 14 * MM_PER_IN,  h: 18 * MM_PER_IN },
+    { id: 'na-16x16',  region: 'na', label: '16×16" (Square)',    w: 16 * MM_PER_IN,  h: 16 * MM_PER_IN },
+    { id: 'na-16x20',  region: 'na', label: '16×20"',             w: 16 * MM_PER_IN,  h: 20 * MM_PER_IN },
+    { id: 'na-18x24',  region: 'na', label: '18×24"',             w: 18 * MM_PER_IN,  h: 24 * MM_PER_IN },
+    { id: 'na-20x24',  region: 'na', label: '20×24"',             w: 20 * MM_PER_IN,  h: 24 * MM_PER_IN },
+    { id: 'na-24x30',  region: 'na', label: '24×30"',             w: 24 * MM_PER_IN,  h: 30 * MM_PER_IN },
+    // Metric & ISO (cm)
+    { id: 'eu-18x24',  region: 'eu', label: '18×24 cm',           w: 180, h: 240 },
+    { id: 'eu-24x30',  region: 'eu', label: '24×30 cm',           w: 240, h: 300 },
+    { id: 'eu-30x40',  region: 'eu', label: '30×40 cm',           w: 300, h: 400 },
+    { id: 'eu-40x50',  region: 'eu', label: '40×50 cm',           w: 400, h: 500 },
+    { id: 'eu-50x70',  region: 'eu', label: '50×70 cm',           w: 500, h: 700 },
+    { id: 'eu-60x80',  region: 'eu', label: '60×80 cm',           w: 600, h: 800 },
+    { id: 'eu-70x100', region: 'eu', label: '70×100 cm',          w: 700, h: 1000 },
+    { id: 'eu-a4',     region: 'eu', label: 'A4 (21×29.7 cm)',    w: 210, h: 297 },
+    { id: 'eu-a3',     region: 'eu', label: 'A3 (29.7×42 cm)',    w: 297, h: 420 },
+    { id: 'eu-a2',     region: 'eu', label: 'A2 (42×59.4 cm)',    w: 420, h: 594 },
+    { id: 'eu-a1',     region: 'eu', label: 'A1 (59.4×84.1 cm)',  w: 594, h: 841 },
+    { id: 'eu-30x30',  region: 'eu', label: '30×30 cm (Square)',  w: 300, h: 300 },
+    { id: 'eu-50x50',  region: 'eu', label: '50×50 cm (Square)',  w: 500, h: 500 }
   ];
 
   var MAT_COLORS = [
@@ -57,11 +59,11 @@
     { id: 'natural-white', label: 'Natural White',  hex: '#f4f1ea', bevelLight: '#fcfbf7', bevelDark: '#d6d1c6', backHex: '#efeae0', isDark: false },
     { id: 'warm-cotton',   label: 'Warm Cotton',    hex: '#ece5d6', bevelLight: '#f8f4ec', bevelDark: '#ccc2ae', backHex: '#e6decb', isDark: false },
     { id: 'antique-cream', label: 'Antique Cream',  hex: '#e4d8bf', bevelLight: '#f5eee0', bevelDark: '#c0b296', backHex: '#dfd3b9', isDark: false },
-    { id: 'warm-linen',    label: 'Warm Linen',     hex: '#d8cbb6', bevelLight: '#efe8db', bevelDark: '#b4a58d', backHex: '#d2c5ae', isDark: false },
+    { id: 'china-yellow',  label: 'China Yellow',   hex: '#e2b84b', bevelLight: '#f8eed0', bevelDark: '#c49b34', backHex: '#efe5c8', isDark: false },
     { id: 'dove-gray',     label: 'Dove Gray',      hex: '#d4d6d4', bevelLight: '#ededeb', bevelDark: '#afb2af', backHex: '#cfd1cf', isDark: false },
     { id: 'museum-gray',   label: 'Museum Gray',    hex: '#a5a7a6', bevelLight: '#e6e7e5', bevelDark: '#7f8280', backHex: '#dadcd9', isDark: false },
-    { id: 'warm-taupe',    label: 'Warm Taupe',     hex: '#8b8378', bevelLight: '#e9e5de', bevelDark: '#696157', backHex: '#d8d2c9', isDark: true },
     { id: 'slate-gray',    label: 'Slate Gray',     hex: '#555b60', bevelLight: '#eceeea', bevelDark: '#3d4246', backHex: '#d8dbdd', isDark: true },
+    { id: 'dark-green',    label: 'Dark Green',     hex: '#1f3a2e', bevelLight: '#f3f1ea', bevelDark: '#cfd0c8', backHex: '#e4e8e4', isDark: true },
     { id: 'charcoal',      label: 'Charcoal Black', hex: '#27282a', bevelLight: '#f4f2ec', bevelDark: '#d8d4ca', backHex: '#ebe8e0', isDark: true }
   ];
 
@@ -118,7 +120,8 @@
         revealBottom: 0.625 * MM_PER_IN,
         balanceMode: 'optical',
         bottomWeight: 1.0 * MM_PER_IN,
-        rabbet: 0.25 * MM_PER_IN
+        rabbet: 0.25 * MM_PER_IN,
+        imgPosMode: 'centered'
       }
     },
     {
@@ -141,7 +144,8 @@
         revealBottom: 0.5 * MM_PER_IN,
         balanceMode: 'optical',
         bottomWeight: 0.75 * MM_PER_IN,
-        rabbet: 0.25 * MM_PER_IN
+        rabbet: 0.25 * MM_PER_IN,
+        imgPosMode: 'centered'
       }
     },
     {
@@ -164,7 +168,8 @@
         revealBottom: 16,
         balanceMode: 'optical',
         bottomWeight: 26,
-        rabbet: 6
+        rabbet: 6,
+        imgPosMode: 'centered'
       }
     },
     {
@@ -187,7 +192,8 @@
         revealBottom: 18,
         balanceMode: 'optical',
         bottomWeight: 40,
-        rabbet: 6
+        rabbet: 6,
+        imgPosMode: 'centered'
       }
     },
     {
@@ -210,7 +216,8 @@
         revealBottom: 15,
         balanceMode: 'optical',
         bottomWeight: 24,
-        rabbet: 6
+        rabbet: 6,
+        imgPosMode: 'centered'
       }
     },
     {
@@ -233,7 +240,8 @@
         revealBottom: 18,
         balanceMode: 'optical',
         bottomWeight: 24,
-        rabbet: 6
+        rabbet: 6,
+        imgPosMode: 'centered'
       }
     },
     {
@@ -256,7 +264,8 @@
         revealBottom: 0.625 * MM_PER_IN,
         balanceMode: 'optical',
         bottomWeight: 1.0 * MM_PER_IN,
-        rabbet: 0.25 * MM_PER_IN
+        rabbet: 0.25 * MM_PER_IN,
+        imgPosMode: 'centered'
       }
     }
   ];
@@ -276,6 +285,9 @@
       paperH: base.paperH,
       imageW: base.imageW,
       imageH: base.imageH,
+      imgPosMode: 'centered', // 'centered' | 'custom'
+      imgPaperTop: 1.6875 * MM_PER_IN,
+      imgPaperLeft: 1.25 * MM_PER_IN,
       frameW: base.frameW,
       frameH: base.frameH,
       mountStyle: base.mountStyle, // 'overlap' | 'reveal'
@@ -505,11 +517,24 @@
     var backLeft = right;
     var backRight = left;
 
-    // Paper sheet placement behind the mat (centered on image area)
-    var paperCenterX = left + imgOffsetX + imageW / 2;
-    var paperCenterY = top + imgOffsetY + imageH / 2;
-    var paperLeft = roundTo(paperCenterX - paperW / 2, 4);
-    var paperTop = roundTo(paperCenterY - paperH / 2, 4);
+    // Inked image position on the paper sheet (centered or custom offset from top-left of paper)
+    var imgPosMode = state.imgPosMode === 'custom' ? 'custom' : 'centered';
+    var maxImgOffX = Math.max(0, roundTo(paperW - imageW, 4));
+    var maxImgOffY = Math.max(0, roundTo(paperH - imageH, 4));
+    var imgPaperLeft, imgPaperTop;
+    if (imgPosMode === 'custom') {
+      imgPaperLeft = clamp(roundTo(toU(state.imgPaperLeft), 4), 0, maxImgOffX);
+      imgPaperTop = clamp(roundTo(toU(state.imgPaperTop), 4), 0, maxImgOffY);
+    } else {
+      imgPaperLeft = roundTo(maxImgOffX / 2, 4);
+      imgPaperTop = roundTo(maxImgOffY / 2, 4);
+    }
+    var imgPaperRight = roundTo(paperW - imageW - imgPaperLeft, 4);
+    var imgPaperBottom = roundTo(paperH - imageH - imgPaperTop, 4);
+
+    // Paper sheet placement behind the mat (paper moves rigidly with the inked image)
+    var paperLeft = roundTo(left + imgOffsetX - imgPaperLeft, 4);
+    var paperTop = roundTo(top + imgOffsetY - imgPaperTop, 4);
     var paperRight = roundTo(outerW - (paperLeft + paperW), 4);
     var paperBottom = roundTo(outerH - (paperTop + paperH), 4);
 
@@ -614,6 +639,66 @@
       suggestedWeightMm = clamp(Math.round((remY * 0.14) / 2) * 2, 0, maxPosRemY);
     }
 
+    // Smart starting mat position solver for off-center (or tight) prints
+    var sugWeightU = toU(suggestedWeightMm);
+    var idealTopU = (remY - sugWeightU) / 2;
+    var idealLeftU = remX / 2;
+
+    function feasibleBounds(clearance) {
+      var minT = Math.max(0, imgPaperTop - imgOffsetY + clearance);
+      var maxT = Math.min(maxPosRemY, outerH - paperH + imgPaperTop - imgOffsetY - clearance);
+      var minL = Math.max(0, imgPaperLeft - imgOffsetX + clearance);
+      var maxL = Math.min(maxPosRemX, outerW - paperW + imgPaperLeft - imgOffsetX - clearance);
+      return {
+        minT: roundTo(minT, 4),
+        maxT: roundTo(maxT, 4),
+        minL: roundTo(minL, 4),
+        maxL: roundTo(maxL, 4),
+        ok: (minT <= maxT + 1e-4) && (minL <= maxL + 1e-4)
+      };
+    }
+
+    var fbRabbet = feasibleBounds(rabbet);
+    var fbZero = feasibleBounds(0);
+    var fbUse = fbRabbet.ok ? fbRabbet : fbZero;
+    var canFitUncut = fbZero.ok;
+    var clearsRabbet = fbRabbet.ok;
+
+    var recTopU = clamp(idealTopU, 0, maxPosRemY);
+    var recLeftU = clamp(idealLeftU, 0, maxPosRemX);
+    if (fbUse.ok) {
+      recTopU = snapU(clamp(idealTopU, fbUse.minT, fbUse.maxT));
+      recTopU = clamp(recTopU, fbUse.minT, fbUse.maxT);
+      recLeftU = snapU(clamp(idealLeftU, fbUse.minL, fbUse.maxL));
+      recLeftU = clamp(recLeftU, fbUse.minL, fbUse.maxL);
+    } else {
+      // Clamp toward keeping paper as centered as possible within the mat blank
+      recTopU = snapU(clamp((fbZero.minT + fbZero.maxT) / 2, 0, maxPosRemY));
+      recLeftU = snapU(clamp((fbZero.minL + fbZero.maxL) / 2, 0, maxPosRemX));
+    }
+
+    var recBotU = roundTo(remY - recTopU, 4);
+    var recWeightU = Math.max(0, roundTo(recBotU - recTopU, 4));
+    var hCenteredOk = fbUse.ok ? (idealLeftU >= fbUse.minL - 1e-4 && idealLeftU <= fbUse.maxL + 1e-4) : true;
+    var needsHorizontalShift = !hCenteredOk;
+    var needsVerticalShift = Math.abs(recTopU - top) > step * 0.5;
+    var suggestedPosition = {
+      canFitUncut: canFitUncut,
+      clearsRabbet: clearsRabbet,
+      topMm: toMm(recTopU),
+      leftMm: toMm(recLeftU),
+      bottomWeightMm: toMm(recWeightU),
+      needsHorizontalShift: needsHorizontalShift,
+      needsVerticalShift: needsVerticalShift,
+      trimNote: canFitUncut
+        ? (clearsRabbet
+            ? (needsHorizontalShift
+                ? 'Shift window to keep uncut paper clear of frame rabbet.'
+                : 'Adjust vertical balance so uncut paper clears frame rabbet.')
+            : 'Fits inside mat blank, though paper edge reaches behind frame rabbet.')
+        : 'Paper is too wide/tall for this frame without trimming excess paper margin.'
+    };
+
     return {
       unit: unit,
       snap: snapEnabled,
@@ -621,8 +706,10 @@
       factor: factor,
       mountStyle: mountStyle,
       balanceMode: balanceMode,
+      imgPosMode: imgPosMode,
       status: status,
       diagnostics: diagnostics,
+      suggestedPosition: suggestedPosition,
 
       // Values in active display unit (exact closed-loop)
       u: {
@@ -652,6 +739,10 @@
         visRight: visRight,
         imgOffsetX: imgOffsetX,
         imgOffsetY: imgOffsetY,
+        imgPaperLeft: imgPaperLeft,
+        imgPaperTop: imgPaperTop,
+        imgPaperRight: imgPaperRight,
+        imgPaperBottom: imgPaperBottom,
         paperLeft: paperLeft,
         paperTop: paperTop,
         paperRight: paperRight,
@@ -694,6 +785,10 @@
         visRight: toMm(visRight),
         imgOffsetX: toMm(imgOffsetX),
         imgOffsetY: toMm(imgOffsetY),
+        imgPaperLeft: toMm(imgPaperLeft),
+        imgPaperTop: toMm(imgPaperTop),
+        imgPaperRight: toMm(imgPaperRight),
+        imgPaperBottom: toMm(imgPaperBottom),
         paperLeft: toMm(paperLeft),
         paperTop: toMm(paperTop),
         paperRight: toMm(paperRight),

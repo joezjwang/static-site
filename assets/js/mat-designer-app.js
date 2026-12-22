@@ -44,6 +44,9 @@
       def.paperH = sanitizeNumber(parsed.paperH, def.paperH, 20);
       def.imageW = sanitizeNumber(parsed.imageW, def.imageW, 10);
       def.imageH = sanitizeNumber(parsed.imageH, def.imageH, 10);
+      def.imgPosMode = parsed.imgPosMode === 'custom' ? 'custom' : 'centered';
+      def.imgPaperTop = sanitizeNumber(parsed.imgPaperTop, def.imgPaperTop, 0);
+      def.imgPaperLeft = sanitizeNumber(parsed.imgPaperLeft, def.imgPaperLeft, 0);
       def.frameW = sanitizeNumber(parsed.frameW, def.frameW, 40);
       def.frameH = sanitizeNumber(parsed.frameH, def.frameH, 40);
 
@@ -141,25 +144,6 @@
     selectEl.innerHTML = html.join('');
   }
 
-  function buildScenarioBar() {
-    var bar = $('md-presets-bar');
-    bar.innerHTML = M.SCENARIO_PRESETS.map(function (p) {
-      return '<button type="button" class="md-preset-btn" data-scenario="' + p.id + '">' + escapeHtml(p.label) + '</button>';
-    }).join('');
-    bar.addEventListener('click', function (e) {
-      var btn = e.target.closest('[data-scenario]');
-      if (!btn) return;
-      var preset = M.getPresetById(M.SCENARIO_PRESETS, btn.getAttribute('data-scenario'));
-      if (!preset) return;
-      Object.keys(preset.patch).forEach(function (k) {
-        state[k] = preset.patch[k];
-      });
-      syncControlsFromState();
-      updateAll();
-      scheduleSave();
-    });
-  }
-
   function buildOverlapChips() {
     var row = $('md-overlap-chips');
     var chips = state.unit === 'mm'
@@ -232,6 +216,7 @@
   function syncControlsFromState() {
     setSegActive('[data-unit]', 'data-unit', state.unit);
     setSegActive('[data-mount]', 'data-mount', state.mountStyle);
+    setSegActive('[data-img-pos]', 'data-img-pos', state.imgPosMode);
     setSegActive('[data-balance]', 'data-balance', state.balanceMode);
     setSegActive('[data-ply]', 'data-ply', state.ply);
     setSegActive('[data-fit]', 'data-fit', state.photoFit);
@@ -258,6 +243,7 @@
     var step = inputStep();
     var numIds = [
       'md-paper-w', 'md-paper-h', 'md-image-w', 'md-image-h',
+      'md-img-paper-top', 'md-img-paper-left',
       'md-overlap', 'md-reveal-side', 'md-reveal-top', 'md-reveal-bottom',
       'md-frame-w', 'md-frame-h', 'md-custom-top', 'md-custom-left', 'md-rabbet'
     ];
@@ -273,6 +259,9 @@
     $('md-paper-h').value = toInputStr(state.paperH);
     $('md-image-w').value = toInputStr(state.imageW);
     $('md-image-h').value = toInputStr(state.imageH);
+    $('md-img-paper-top').value = toInputStr(state.imgPaperTop);
+    $('md-img-paper-left').value = toInputStr(state.imgPaperLeft);
+    $('md-img-offset-fields').hidden = state.imgPosMode !== 'custom';
     $('md-overlap').value = toInputStr(state.overlap);
     $('md-reveal-side').value = toInputStr(state.revealSide);
     $('md-reveal-top').value = toInputStr(state.revealTop);
@@ -331,64 +320,35 @@
       statusBadge.classList.add('is-good');
     }
 
-    // Immediate inline error strip right inside sticky stage so user never misses FIX BOUNDS
+    // Immediate inline error / warning strip inside sticky stage
     var inlineAlert = $('md-inline-alert');
     var firstErr = calc.diagnostics.find(function (d) { return d.level === 'error'; });
+    var firstWarn = calc.diagnostics.find(function (d) { return d.level === 'warn'; });
     if (firstErr) {
       inlineAlert.textContent = firstErr.text;
+      inlineAlert.classList.remove('is-warn');
+      inlineAlert.hidden = false;
+    } else if (firstWarn) {
+      inlineAlert.textContent = firstWarn.text;
+      inlineAlert.classList.add('is-warn');
       inlineAlert.hidden = false;
     } else {
       inlineAlert.textContent = '';
+      inlineAlert.classList.remove('is-warn');
       inlineAlert.hidden = true;
     }
 
-    // Cut & Border Summary Card (automatically reflects Front vs Face-Down Back orientation!)
-    var isBack = state.viewMode === 'back';
-    $('md-cut-heading').textContent = isBack
-      ? 'Stop-Bar Settings (Back of Board — Face Down)'
-      : 'Cut & Border Summary (Front Orientation)';
-
-    var outerTxt = M.formatValue(calc.mm.outerW, state.unit, fmtOpts).short + ' × ' + M.formatValue(calc.mm.outerH, state.unit, fmtOpts).short;
-    var winTxt = M.formatValue(calc.mm.winW, state.unit, fmtOpts).short + ' × ' + M.formatValue(calc.mm.winH, state.unit, fmtOpts).short;
-    $('md-cut-blank-summary').textContent = 'Outer Blank: ' + outerTxt + ' · Window: ' + winTxt;
-
-    var tVal = M.formatValue(isBack ? calc.mm.backTop : calc.mm.top, state.unit, fmtOpts);
-    var bVal = M.formatValue(isBack ? calc.mm.backBottom : calc.mm.bottom, state.unit, fmtOpts);
-    var lVal = M.formatValue(isBack ? calc.mm.backLeft : calc.mm.left, state.unit, fmtOpts);
-    var rVal = M.formatValue(isBack ? calc.mm.backRight : calc.mm.right, state.unit, fmtOpts);
-
-    $('md-lbl-top').textContent = isBack ? 'Top (Back)' : 'Top';
-    $('md-lbl-bottom').textContent = isBack ? 'Bottom (Back)' : 'Bottom';
-    $('md-lbl-left').textContent = isBack ? (calc.sidesDiffer ? 'Left (Front R)' : 'Left (Back)') : 'Left';
-    $('md-lbl-right').textContent = isBack ? (calc.sidesDiffer ? 'Right (Front L)' : 'Right (Back)') : 'Right';
-
-    $('md-val-top').textContent = tVal.primary;
-    $('md-alt-top').textContent = tVal.secondary;
-    $('md-val-bottom').textContent = bVal.primary;
-    $('md-alt-bottom').textContent = bVal.secondary;
-    $('md-val-left').textContent = lVal.primary;
-    $('md-alt-left').textContent = lVal.secondary;
-    $('md-val-right').textContent = rVal.primary;
-    $('md-alt-right').textContent = rVal.secondary;
-
-    // Diagnostics
-    $('md-diagnostics').innerHTML = calc.diagnostics.map(function (d) {
-      var cls = d.level === 'error' ? 'is-error' : (d.level === 'warn' ? 'is-warn' : (d.level === 'ok' ? 'is-ok' : ''));
-      return '<div class="md-diag ' + cls + '">' + escapeHtml(d.text) + '</div>';
-    }).join('');
-
-    // Highlight matching scenario preset button (if any)
-    appEl.querySelectorAll('[data-scenario]').forEach(function (btn) {
-      var p = M.getPresetById(M.SCENARIO_PRESETS, btn.getAttribute('data-scenario'));
-      var match = p &&
-        Math.abs(p.patch.frameW - state.frameW) < 0.8 &&
-        Math.abs(p.patch.frameH - state.frameH) < 0.8 &&
-        Math.abs(p.patch.paperW - state.paperW) < 0.8 &&
-        Math.abs(p.patch.paperH - state.paperH) < 0.8 &&
-        p.patch.mountStyle === state.mountStyle &&
-        p.patch.unit === state.unit;
-      btn.classList.toggle('is-active', !!match);
-    });
+    // Off-center image remaining paper margin readout & suggestion hint
+    var remEl = $('md-img-paper-rem');
+    if (remEl) {
+      var rTxt = M.formatValue(calc.mm.imgPaperRight, state.unit, fmtOpts).short;
+      var bTxt = M.formatValue(calc.mm.imgPaperBottom, state.unit, fmtOpts).short;
+      remEl.textContent = 'Remaining paper → Right: ' + rTxt + ' · Bottom: ' + bTxt;
+    }
+    var sugHint = $('md-suggest-hint');
+    if (sugHint && calc.suggestedPosition) {
+      sugHint.textContent = calc.suggestedPosition.trimNote;
+    }
 
     scheduleRender();
     if (appEl.classList.contains('is-previewing')) {
@@ -669,16 +629,14 @@
 
   function init() {
     populatePresetSelect($('md-paper-preset'), M.PAPER_PRESETS, [
-      { region: 'na', label: 'North America (in)' },
-      { region: 'eu', label: 'Europe & ISO (cm)' }
+      { region: 'na', label: 'Imperial (in)' },
+      { region: 'eu', label: 'Metric & ISO (cm)' }
     ]);
     populatePresetSelect($('md-frame-preset'), M.FRAME_PRESETS, [
-      { region: 'na', label: 'North America (in)' },
-      { region: 'eu-photo', label: 'Europe — Photo & Gallery (cm)' },
-      { region: 'eu-iso', label: 'Europe — ISO A-Series & Square' }
+      { region: 'na', label: 'Imperial (in)' },
+      { region: 'eu', label: 'Metric & ISO (cm)' }
     ]);
 
-    buildScenarioBar();
     buildSwatches();
     buildScaleRefSelect();
     buildCalibrationUI();
@@ -918,10 +876,11 @@
       scheduleSave();
     });
 
-    // Quick image size helpers
+    // Quick image size helpers (populate Image W/H and reset to Centered)
     $('md-btn-img-border').addEventListener('click', function () {
       state.imageW = M.roundTo(state.paperW * 0.8, 1);
       state.imageH = M.roundTo(state.paperH * 0.8, 1);
+      state.imgPosMode = 'centered';
       syncControlsFromState();
       updateAll();
       scheduleSave();
@@ -929,6 +888,47 @@
     $('md-btn-img-full').addEventListener('click', function () {
       state.imageW = state.paperW;
       state.imageH = state.paperH;
+      state.imgPosMode = 'centered';
+      syncControlsFromState();
+      updateAll();
+      scheduleSave();
+    });
+
+    // Inked image position on paper (Centered vs Off-Center)
+    appEl.querySelectorAll('[data-img-pos]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var nextPos = btn.getAttribute('data-img-pos');
+        if (nextPos === 'custom' && state.imgPosMode !== 'custom') {
+          state.imgPaperTop = Math.max(0, (state.paperH - state.imageH) / 2);
+          state.imgPaperLeft = Math.max(0, (state.paperW - state.imageW) / 2);
+          state.showPaperXray = true;
+        }
+        state.imgPosMode = nextPos === 'custom' ? 'custom' : 'centered';
+        syncControlsFromState();
+        updateAll();
+        scheduleSave();
+      });
+    });
+    bindDimInput('md-img-paper-top', 'imgPaperTop', 0);
+    bindDimInput('md-img-paper-left', 'imgPaperLeft', 0);
+    $('md-btn-img-center-h').addEventListener('click', function () {
+      state.imgPaperLeft = Math.max(0, (state.paperW - state.imageW) / 2);
+      $('md-img-paper-left').value = toInputStr(state.imgPaperLeft);
+      updateAll();
+      scheduleSave();
+    });
+    $('md-btn-suggest-pos').addEventListener('click', function () {
+      if (!lastCalc || !lastCalc.suggestedPosition) return;
+      var sp = lastCalc.suggestedPosition;
+      if (sp.needsHorizontalShift) {
+        state.balanceMode = 'custom';
+        state.customTop = sp.topMm;
+        state.customLeft = sp.leftMm;
+      } else {
+        state.balanceMode = 'optical';
+        state.bottomWeight = sp.bottomWeightMm;
+      }
+      state.showPaperXray = true;
       syncControlsFromState();
       updateAll();
       scheduleSave();
