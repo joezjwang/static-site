@@ -23,6 +23,10 @@
   {{- $vcCss := resources.Get "css/view-camera.css" | minify | fingerprint -}}
   <link rel="stylesheet" href="{{ $vcCss.RelPermalink }}">
 {{- end -}}
+{{- if eq .Params.layout "darkroom-log" -}}
+  {{- $dlCss := resources.Get "css/darkroom-log.css" | minify | fingerprint -}}
+  <link rel="stylesheet" href="{{ $dlCss.RelPermalink }}">
+{{- end -}}
 {{- with .OutputFormats.Get "RSS" }}
 <link rel="alternate" type="application/rss+xml" title="{{ $.Site.Title }}" href="{{ .Permalink }}">
 {{- end }}

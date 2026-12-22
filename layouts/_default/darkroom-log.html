@@ -1,0 +1,753 @@
+{{ define "main" }}
+<script>(function(){try{if(localStorage.getItem('zjwang_darkroom_v1_safelight')==='1'){document.documentElement.className+=' dl-safelight';document.body.className+=' dl-safelight';}}catch(e){}})();</script>
+<div class="dl-page" id="darkroom-log-app">
+  <!-- Interactive Editor (hidden in Preview mode and when printing) -->
+  <div class="dl-editor" id="dl-editor">
+    <header class="dl-header">
+      <div class="dl-title-row">
+        <div>
+          <h1 class="dl-title">Darkroom Print Log</h1>
+          <p class="dl-subtitle">
+            B&amp;W Silver Gelatin &middot; Archival Print Record &amp; Binder Sheet
+          </p>
+        </div>
+        <div class="dl-header-actions" role="toolbar" aria-label="Sheet actions">
+          <button type="button" class="dl-btn" id="dl-btn-drawer" aria-expanded="false" aria-controls="dl-drawer">
+            Archive &amp; Kits <span class="dl-count-badge" id="dl-archive-count">0</span>
+          </button>
+          <button type="button" class="dl-btn dl-btn-safelight" id="dl-btn-safelight" aria-pressed="false" title="Toggle low-glare red-on-black safelight mode (Shortcut: L)">
+            Safelight
+          </button>
+          <button type="button" class="dl-btn" id="dl-btn-preview" aria-pressed="false">
+            Preview Sheet
+          </button>
+          <button type="button" class="dl-btn" id="dl-btn-print-blank" title="Print an empty worksheet to fill in by pencil in the darkroom">
+            Print Blank
+          </button>
+          <button type="button" class="dl-btn dl-btn-primary" id="dl-btn-print">
+            Print / Save PDF
+          </button>
+        </div>
+      </div>
+
+      <div class="dl-utility-bar">
+        <div class="dl-util-group dl-kit-picker">
+          <label for="dl-kit-select" class="dl-util-label">Kit:</label>
+          <select id="dl-kit-select" class="dl-select dl-select-sm" aria-label="Select a darkroom kit preset"></select>
+          <button type="button" class="dl-btn dl-btn-sm" id="dl-btn-apply-kit">Apply</button>
+          <button type="button" class="dl-btn dl-btn-sm" id="dl-btn-save-kit">Save Kit</button>
+          <button type="button" class="dl-btn dl-btn-sm" id="dl-btn-copy-kit-link" title="Copy a bookmarkable URL containing your enlarger, paper, and chemistry setup">Copy Kit Link</button>
+        </div>
+
+        <div class="dl-util-group dl-units-group">
+          <div class="dl-segmented dl-segmented-sm" role="group" aria-label="Temperature unit">
+            <button type="button" class="dl-seg-btn is-active" data-unit-temp="C" aria-pressed="true">&deg;C</button>
+            <button type="button" class="dl-seg-btn" data-unit-temp="F" aria-pressed="false">&deg;F</button>
+          </div>
+          <div class="dl-segmented dl-segmented-sm" role="group" aria-label="Dimension unit">
+            <button type="button" class="dl-seg-btn is-active" data-unit-dim="in" aria-pressed="true">in</button>
+            <button type="button" class="dl-seg-btn" data-unit-dim="cm" aria-pressed="false">cm</button>
+          </div>
+          <div class="dl-segmented dl-segmented-sm" role="group" aria-label="Dodge and burn timing unit">
+            <button type="button" class="dl-seg-btn is-active" data-unit-timing="sec" aria-pressed="true">Seconds</button>
+            <button type="button" class="dl-seg-btn" data-unit-timing="stop" aria-pressed="false">f-Stops</button>
+          </div>
+        </div>
+
+        <div class="dl-util-group dl-util-right">
+          <button type="button" class="dl-btn dl-btn-sm" id="dl-btn-sample">Load Sample</button>
+          <button type="button" class="dl-btn dl-btn-sm" id="dl-btn-clear">New / Clear</button>
+          <span class="dl-archive-state" id="dl-active-print-state" aria-live="polite">Unarchived draft</span>
+          <span class="dl-save-status" id="dl-save-status" aria-live="polite">Ready</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sticky Two-Line Mobile Top Bar (mobile only) -->
+    <nav class="dl-mobile-jump" aria-label="Section jump and safelight">
+      <a href="#dl-sec-01">01 ID</a>
+      <a href="#dl-sec-02">02 Enlarger</a>
+      <a href="#dl-sec-03">03 Paper</a>
+      <a href="#dl-sec-04">04 D&amp;B</a>
+      <a href="#dl-sec-05">05 Wet</a>
+      <a href="#dl-sec-06">06 Notes</a>
+      <button type="button" class="dl-mobile-safelight" id="dl-mobile-safelight" aria-pressed="false" aria-label="Toggle safelight mode">
+        <span class="dl-fab-dot" aria-hidden="true"></span>
+        <span id="dl-mobile-safelight-text">Safelight</span>
+      </button>
+    </nav>
+
+    <!-- Notification / Bookmark Link Banner -->
+    <div class="dl-banner" id="dl-banner" role="status" aria-live="polite" hidden>
+      <div class="dl-banner-body">
+        <span id="dl-banner-text"></span>
+        <input type="text" class="dl-input dl-input-sm dl-mono dl-banner-url" id="dl-banner-url" readonly hidden aria-label="Shareable link">
+      </div>
+      <div class="dl-banner-actions">
+        <button type="button" class="dl-btn dl-btn-sm dl-btn-primary" id="dl-banner-action" hidden>Save to Browser</button>
+        <button type="button" class="dl-btn dl-btn-sm" id="dl-banner-close" aria-label="Dismiss message">Dismiss</button>
+      </div>
+    </div>
+
+    <!-- Collapsible Archive, Kits & Backup Drawer -->
+    <section class="dl-drawer" id="dl-drawer" aria-label="Saved prints, darkroom kits, and backup" hidden>
+      <div class="dl-drawer-head">
+        <div class="dl-drawer-tabs" role="tablist" aria-label="Archive sections">
+          <button type="button" class="dl-drawer-tab is-active" role="tab" aria-selected="true" data-drawer-tab="prints">
+            Saved Prints
+          </button>
+          <button type="button" class="dl-drawer-tab" role="tab" aria-selected="false" data-drawer-tab="kits">
+            Darkroom Kits
+          </button>
+          <button type="button" class="dl-drawer-tab" role="tab" aria-selected="false" data-drawer-tab="backup">
+            Backup &amp; Restore
+          </button>
+        </div>
+        <button type="button" class="dl-btn dl-btn-sm" id="dl-drawer-close">Close</button>
+      </div>
+
+      <!-- Saved Prints Tab -->
+      <div class="dl-drawer-panel" id="dl-panel-prints" role="tabpanel">
+        <div class="dl-drawer-toolbar">
+          <div class="dl-drawer-toolbar-btns">
+            <button type="button" class="dl-btn dl-btn-sm dl-btn-primary" id="dl-btn-save-print">Save Current Print</button>
+            <button type="button" class="dl-btn dl-btn-sm" id="dl-btn-save-print-copy">Save as New Copy</button>
+          </div>
+          <input type="search" id="dl-prints-search" class="dl-input dl-input-sm" placeholder="Filter by title or negative ID&hellip;" aria-label="Filter saved prints">
+        </div>
+        <div id="dl-prints-list" class="dl-list"></div>
+      </div>
+
+      <!-- Darkroom Kits Tab -->
+      <div class="dl-drawer-panel" id="dl-panel-kits" role="tabpanel" hidden>
+        <p class="dl-drawer-note">
+          A <strong>Darkroom Kit</strong> stores your enlarger, lens, working f-stop, paper, chemistry line, and drying method so new prints start mostly filled in&mdash;without overwriting print title, negative ID, framing, or dodge/burn timings.
+        </p>
+        <div class="dl-drawer-toolbar">
+          <input type="text" id="dl-new-kit-name" class="dl-input dl-input-sm" placeholder="Kit name (e.g., 4x5 Fiber + Dektol)" aria-label="New kit name">
+          <button type="button" class="dl-btn dl-btn-sm dl-btn-primary" id="dl-btn-create-kit">Save Current Setup as Kit</button>
+        </div>
+        <div id="dl-kits-list" class="dl-list"></div>
+      </div>
+
+      <!-- Backup & Restore Tab -->
+      <div class="dl-drawer-panel" id="dl-panel-backup" role="tabpanel" hidden>
+        <p class="dl-drawer-note">
+          <strong>About browser storage:</strong> Everything auto-saves locally in this browser with no account or server. However, Safari automatically clears local site storage after 7 days of inactivity, and data does not sync across devices. <strong>Bookmark a Kit Link</strong> or <strong>export a JSON backup</strong> to keep your setups permanently.
+        </p>
+        <div class="dl-backup-grid">
+          <div class="dl-backup-box">
+            <h3>Bookmarkable Links (URL Hash)</h3>
+            <p>Encode your setup or full sheet into the URL fragment (never sent to any server).</p>
+            <div class="dl-backup-actions">
+              <button type="button" class="dl-btn dl-btn-sm" id="dl-backup-copy-kit">Copy Kit Link</button>
+              <button type="button" class="dl-btn dl-btn-sm" id="dl-backup-copy-sheet">Copy Full Sheet Link</button>
+            </div>
+          </div>
+          <div class="dl-backup-box">
+            <h3>JSON File Backup</h3>
+            <p>Save a portable file to iCloud, Google Drive, or your negative archive folder.</p>
+            <div class="dl-backup-actions">
+              <button type="button" class="dl-btn dl-btn-sm" id="dl-backup-export-sheet">Export Sheet (.json)</button>
+              <button type="button" class="dl-btn dl-btn-sm" id="dl-backup-export-all">Export All Data (.json)</button>
+              <label class="dl-btn dl-btn-sm dl-file-btn">
+                Import JSON File
+                <input type="file" id="dl-backup-import" accept=".json,application/json">
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Six Structured Silver Gelatin Form Sections -->
+    <form class="dl-form" id="dl-form" autocomplete="off" novalidate>
+      <div class="dl-grid">
+        <!-- 01 · Print & Negative Identity -->
+        <section class="dl-card dl-span-2" aria-labelledby="dl-sec-01">
+          <div class="dl-card-head">
+            <h2 id="dl-sec-01"><span class="dl-sec-num">01</span> Print &amp; Negative Identity</h2>
+            <span class="dl-card-sub">Binder reference &amp; edition tracking</span>
+          </div>
+          <div class="dl-fields dl-cols-4">
+            <div class="dl-field dl-col-span-2">
+              <label for="dl-print-title">Print Title</label>
+              <input type="text" id="dl-print-title" class="dl-input" data-bind="print.title" placeholder="e.g., Winter Birches, Algonquin">
+            </div>
+            <div class="dl-field">
+              <label for="dl-print-date">Date Printed</label>
+              <input type="date" id="dl-print-date" class="dl-input dl-mono" data-bind="print.date">
+            </div>
+            <div class="dl-field">
+              <label for="dl-print-status">Print Status</label>
+              <select id="dl-print-status" class="dl-select" data-bind="print.status">
+                <option value="Test Strip">Test Strip</option>
+                <option value="Work Print">Work Print</option>
+                <option value="Final Print">Final Print</option>
+                <option value="Master Print">Master Print</option>
+              </select>
+            </div>
+
+            <div class="dl-field">
+              <label for="dl-neg-id">Negative ID (Binder / Roll / Frame)</label>
+              <input type="text" id="dl-neg-id" class="dl-input dl-mono" data-bind="print.negativeId" placeholder="e.g., B03-R12-F04">
+            </div>
+            <div class="dl-field">
+              <label for="dl-edition">Edition / Print #</label>
+              <input type="text" id="dl-edition" class="dl-input" data-bind="print.edition" placeholder="e.g., Work #2 or AP 1/5">
+            </div>
+            <div class="dl-field">
+              <label for="dl-film-stock">Film Stock</label>
+              <input type="text" id="dl-film-stock" class="dl-input" data-bind="print.filmStock" list="dl-film-stocks" placeholder="e.g., Ilford HP5 Plus 400">
+            </div>
+            <div class="dl-field">
+              <label for="dl-film-format">Film Format</label>
+              <input type="text" id="dl-film-format" class="dl-input" data-bind="print.filmFormat" list="dl-film-formats" placeholder="e.g., 4x5, 6x7, 35mm">
+            </div>
+
+            <div class="dl-field dl-col-span-4">
+              <label for="dl-film-dev">Film Developer / Negative Notes</label>
+              <input type="text" id="dl-film-dev" class="dl-input" data-bind="print.filmDev" placeholder="e.g., Pyrocat-HD 1:1:100, 11 min @ 20&deg;C, N-1 contraction">
+            </div>
+          </div>
+        </section>
+
+        <!-- 02 · Enlarger, Optics & Framing -->
+        <section class="dl-card" aria-labelledby="dl-sec-02">
+          <div class="dl-card-head">
+            <h2 id="dl-sec-02"><span class="dl-sec-num">02</span> Enlarger, Optics &amp; Framing</h2>
+            <span class="dl-card-sub">Reproducible geometry</span>
+          </div>
+          <div class="dl-fields dl-cols-2">
+            <div class="dl-field">
+              <label for="dl-enlarger-model">Enlarger Model</label>
+              <input type="text" id="dl-enlarger-model" class="dl-input" data-bind="enlarger.model" placeholder="e.g., Beseler 45MXT">
+            </div>
+            <div class="dl-field">
+              <label for="dl-head-type">Head / Light Source</label>
+              <select id="dl-head-type" class="dl-select" data-bind="enlarger.headType">
+                <option value="Diffuser">Diffuser</option>
+                <option value="Condenser">Condenser</option>
+                <option value="Cold Light">Cold Light</option>
+                <option value="Dichroic VC">Dichroic VC</option>
+                <option value="LED VC">LED VC</option>
+                <option value="Point Source">Point Source</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="dl-field dl-col-span-2">
+              <label for="dl-lens">Enlarging Lens &amp; Focal Length</label>
+              <input type="text" id="dl-lens" class="dl-input" data-bind="enlarger.lens" placeholder="e.g., Rodenstock Rodagon 150mm f/5.6">
+            </div>
+
+            <div class="dl-field dl-col-span-2">
+              <label for="dl-fstop">Working Aperture (f-Stop)</label>
+              <input type="text" id="dl-fstop" class="dl-input dl-mono" data-bind="enlarger.fStop" placeholder="e.g., f/11">
+              <div class="dl-chips" data-chip-target="enlarger.fStop" aria-label="Quick f-stop presets">
+                <button type="button" class="dl-chip" data-chip-value="f/4">f/4</button>
+                <button type="button" class="dl-chip" data-chip-value="f/5.6">f/5.6</button>
+                <button type="button" class="dl-chip" data-chip-value="f/8">f/8</button>
+                <button type="button" class="dl-chip" data-chip-value="f/11">f/11</button>
+                <button type="button" class="dl-chip" data-chip-value="f/16">f/16</button>
+                <button type="button" class="dl-chip" data-chip-value="f/22">f/22</button>
+              </div>
+            </div>
+
+            <div class="dl-field">
+              <label for="dl-height">Column Height / Scale <span class="dl-unit-inline">(<span class="dl-dim-unit">in</span> or cm)</span></label>
+              <input type="text" id="dl-height" class="dl-input dl-mono" data-bind="enlarger.height" inputmode="decimal" placeholder="e.g., 44.2">
+            </div>
+            <div class="dl-field">
+              <label for="dl-carrier">Negative Carrier</label>
+              <input type="text" id="dl-carrier" class="dl-input" data-bind="enlarger.carrier" placeholder="e.g., AN Glass / Filed rebate">
+            </div>
+
+            <div class="dl-field dl-col-span-2">
+              <label for="dl-paper-size">Paper Sheet Size</label>
+              <input type="text" id="dl-paper-size" class="dl-input dl-mono" data-bind="enlarger.paperSize" list="dl-paper-sizes" placeholder="e.g., 8&times;10&quot;">
+              <div class="dl-chips" data-chip-target="enlarger.paperSize" data-paper-chips="in" aria-label="Quick Imperial paper size presets">
+                <button type="button" class="dl-chip" data-chip-value="4×5&quot;">4&times;5&quot;</button>
+                <button type="button" class="dl-chip" data-chip-value="5×7&quot;">5&times;7&quot;</button>
+                <button type="button" class="dl-chip" data-chip-value="8×10&quot;">8&times;10&quot;</button>
+                <button type="button" class="dl-chip" data-chip-value="10×12&quot;">10&times;12&quot;</button>
+                <button type="button" class="dl-chip" data-chip-value="11×14&quot;">11&times;14&quot;</button>
+                <button type="button" class="dl-chip" data-chip-value="12×16&quot;">12&times;16&quot;</button>
+                <button type="button" class="dl-chip" data-chip-value="16×20&quot;">16&times;20&quot;</button>
+                <button type="button" class="dl-chip" data-chip-value="20×24&quot;">20&times;24&quot;</button>
+              </div>
+              <div class="dl-chips" data-chip-target="enlarger.paperSize" data-paper-chips="cm" aria-label="Quick Metric paper size presets" hidden>
+                <button type="button" class="dl-chip" data-chip-value="10×15 cm">10&times;15 cm</button>
+                <button type="button" class="dl-chip" data-chip-value="13×18 cm">13&times;18 cm</button>
+                <button type="button" class="dl-chip" data-chip-value="18×24 cm">18&times;24 cm</button>
+                <button type="button" class="dl-chip" data-chip-value="24×30 cm">24&times;30 cm</button>
+                <button type="button" class="dl-chip" data-chip-value="30×40 cm">30&times;40 cm</button>
+                <button type="button" class="dl-chip" data-chip-value="40×50 cm">40&times;50 cm</button>
+                <button type="button" class="dl-chip" data-chip-value="50×60 cm">50&times;60 cm</button>
+              </div>
+            </div>
+
+            <div class="dl-field">
+              <label for="dl-image-length">Image Width <span class="dl-unit-inline">(<span class="dl-dim-unit">in</span>)</span></label>
+              <input type="text" id="dl-image-length" class="dl-input dl-mono" data-bind="enlarger.imageLength" inputmode="decimal" placeholder="e.g., 7">
+            </div>
+            <div class="dl-field">
+              <label for="dl-image-height">Image Height <span class="dl-unit-inline">(<span class="dl-dim-unit">in</span>)</span></label>
+              <input type="text" id="dl-image-height" class="dl-input dl-mono" data-bind="enlarger.imageHeight" inputmode="decimal" placeholder="e.g., 9">
+            </div>
+
+            <div class="dl-field dl-col-span-2">
+              <div class="dl-margins-header">
+                <label>Easel Blade Margins <span class="dl-unit-inline">(<span class="dl-dim-unit">in</span>)</span></label>
+                <div class="dl-margins-meta">
+                  <span class="dl-margins-status" id="dl-margins-status">Enter width &amp; height to auto-center</span>
+                  <button type="button" class="dl-btn dl-btn-xs" id="dl-btn-recenter" hidden>Re-center</button>
+                </div>
+              </div>
+              <div class="dl-margins-row">
+                <label class="dl-mini-field"><span>Top</span><input type="text" class="dl-input dl-mono" data-bind="enlarger.marginTop" inputmode="decimal" placeholder="0.5" aria-label="Top easel margin"></label>
+                <label class="dl-mini-field"><span>Bottom</span><input type="text" class="dl-input dl-mono" data-bind="enlarger.marginBottom" inputmode="decimal" placeholder="0.5" aria-label="Bottom easel margin"></label>
+                <label class="dl-mini-field"><span>Left</span><input type="text" class="dl-input dl-mono" data-bind="enlarger.marginLeft" inputmode="decimal" placeholder="0.5" aria-label="Left easel margin"></label>
+                <label class="dl-mini-field"><span>Right</span><input type="text" class="dl-input dl-mono" data-bind="enlarger.marginRight" inputmode="decimal" placeholder="0.5" aria-label="Right easel margin"></label>
+              </div>
+            </div>
+
+            <div class="dl-field dl-col-span-2">
+              <label for="dl-sketch-aspect">Printed Sketch Box Aspect</label>
+              <select id="dl-sketch-aspect" class="dl-select" data-bind="enlarger.sketchAspect">
+                <option value="4:5">4:5 Portrait (8&times;10)</option>
+                <option value="5:4">5:4 Landscape (10&times;8)</option>
+                <option value="2:3">2:3 Portrait (35mm)</option>
+                <option value="3:2">3:2 Landscape (35mm)</option>
+                <option value="5:7">5:7 Portrait</option>
+                <option value="7:5">7:5 Landscape</option>
+                <option value="1:1">1:1 Square (6&times;6)</option>
+                <option value="none">Hide Sketch Box</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- 03 · Paper & Contrast Control -->
+        <section class="dl-card" aria-labelledby="dl-sec-03">
+          <div class="dl-card-head">
+            <h2 id="dl-sec-03"><span class="dl-sec-num">03</span> Paper &amp; Contrast Control</h2>
+            <span class="dl-card-sub">Emulsion, grade &amp; base exposure</span>
+          </div>
+          <div class="dl-fields dl-cols-2">
+            <div class="dl-field dl-col-span-2">
+              <label for="dl-paper-name">Paper Brand &amp; Emulsion</label>
+              <input type="text" id="dl-paper-name" class="dl-input" data-bind="paper.name" list="dl-papers" placeholder="e.g., Ilford MG FB Classic">
+            </div>
+
+            <div class="dl-field">
+              <label>Paper Base</label>
+              <div class="dl-segmented" role="group" aria-label="Paper base">
+                <button type="button" class="dl-seg-btn is-active" data-field-seg="paper.base" data-seg-val="FB" aria-pressed="true">FB (Fiber)</button>
+                <button type="button" class="dl-seg-btn" data-field-seg="paper.base" data-seg-val="RC" aria-pressed="false">RC</button>
+              </div>
+            </div>
+            <div class="dl-field">
+              <label for="dl-paper-surface">Surface</label>
+              <input type="text" id="dl-paper-surface" class="dl-input" data-bind="paper.surface" list="dl-surfaces" placeholder="e.g., Glossy, Pearl, Matte">
+            </div>
+
+            <div class="dl-field dl-col-span-2">
+              <label for="dl-paper-batch">Paper Batch / Expiry / Notes</label>
+              <input type="text" id="dl-paper-batch" class="dl-input" data-bind="paper.batch" placeholder="e.g., Fresh box, lot #2419">
+            </div>
+
+            <div class="dl-field dl-col-span-2">
+              <label>Contrast Filtration Mode</label>
+              <div class="dl-segmented" role="group" aria-label="Contrast filtration mode">
+                <button type="button" class="dl-seg-btn is-active" data-field-seg="paper.contrastMode" data-seg-val="single" aria-pressed="true">Single VC Filter</button>
+                <button type="button" class="dl-seg-btn" data-field-seg="paper.contrastMode" data-seg-val="split" aria-pressed="false">Split-Grade</button>
+                <button type="button" class="dl-seg-btn" data-field-seg="paper.contrastMode" data-seg-val="graded" aria-pressed="false">Graded Paper</button>
+              </div>
+            </div>
+
+            <!-- Single VC / Graded Paper Controls -->
+            <div class="dl-contrast-pane dl-col-span-2" id="dl-contrast-single">
+              <div class="dl-fields dl-cols-2">
+                <div class="dl-field">
+                  <label for="dl-filter-grade" id="dl-filter-grade-label">Contrast Grade / Filter</label>
+                  <input type="text" id="dl-filter-grade" class="dl-input dl-mono" data-bind="paper.filterGrade" placeholder="e.g., 2.5 or M45 / Y10">
+                </div>
+                <div class="dl-field">
+                  <label for="dl-base-time">Base Exposure (sec)</label>
+                  <input type="text" id="dl-base-time" class="dl-input dl-mono" data-bind="paper.baseTime" inputmode="decimal" placeholder="e.g., 18.0">
+                </div>
+                <div class="dl-field dl-col-span-2">
+                  <div class="dl-chips" data-chip-target="paper.filterGrade" aria-label="Quick contrast grade presets">
+                    <button type="button" class="dl-chip" data-chip-value="00">00</button>
+                    <button type="button" class="dl-chip" data-chip-value="0">0</button>
+                    <button type="button" class="dl-chip" data-chip-value="0.5">0.5</button>
+                    <button type="button" class="dl-chip" data-chip-value="1">1</button>
+                    <button type="button" class="dl-chip" data-chip-value="1.5">1.5</button>
+                    <button type="button" class="dl-chip" data-chip-value="2">2</button>
+                    <button type="button" class="dl-chip" data-chip-value="2.5">2.5</button>
+                    <button type="button" class="dl-chip" data-chip-value="3">3</button>
+                    <button type="button" class="dl-chip" data-chip-value="3.5">3.5</button>
+                    <button type="button" class="dl-chip" data-chip-value="4">4</button>
+                    <button type="button" class="dl-chip" data-chip-value="4.5">4.5</button>
+                    <button type="button" class="dl-chip" data-chip-value="5">5</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Split-Grade Controls -->
+            <div class="dl-contrast-pane dl-col-span-2" id="dl-contrast-split" hidden>
+              <div class="dl-fields dl-cols-2">
+                <div class="dl-field">
+                  <label for="dl-split-soft-grade">Soft Filter (Highlights)</label>
+                  <input type="text" id="dl-split-soft-grade" class="dl-input dl-mono" data-bind="paper.splitSoftGrade" placeholder="e.g., 00">
+                </div>
+                <div class="dl-field">
+                  <label for="dl-split-soft-time">Soft Exposure (sec)</label>
+                  <input type="text" id="dl-split-soft-time" class="dl-input dl-mono" data-bind="paper.splitSoftTime" inputmode="decimal" placeholder="e.g., 12.0">
+                </div>
+                <div class="dl-field">
+                  <label for="dl-split-hard-grade">Hard Filter (Shadows)</label>
+                  <input type="text" id="dl-split-hard-grade" class="dl-input dl-mono" data-bind="paper.splitHardGrade" placeholder="e.g., 4.5">
+                </div>
+                <div class="dl-field">
+                  <label for="dl-split-hard-time">Hard Exposure (sec)</label>
+                  <input type="text" id="dl-split-hard-time" class="dl-input dl-mono" data-bind="paper.splitHardTime" inputmode="decimal" placeholder="e.g., 6.5">
+                </div>
+              </div>
+            </div>
+
+            <div class="dl-field dl-col-span-2 dl-subtoggle-wrap">
+              <label class="dl-checkbox">
+                <input type="checkbox" id="dl-preflash-toggle" data-bind-bool="paper.preFlashEnabled">
+                <span>Include Pre-Flash Exposure</span>
+              </label>
+              <div class="dl-preflash-fields" id="dl-preflash-fields" hidden>
+                <div class="dl-fields dl-cols-3">
+                  <div class="dl-field">
+                    <label for="dl-pf-time">Time (sec)</label>
+                    <input type="text" id="dl-pf-time" class="dl-input dl-mono" data-bind="paper.preFlashTime" inputmode="decimal" placeholder="e.g., 1.2">
+                  </div>
+                  <div class="dl-field">
+                    <label for="dl-pf-stop">f-Stop</label>
+                    <input type="text" id="dl-pf-stop" class="dl-input dl-mono" data-bind="paper.preFlashStop" placeholder="e.g., f/16">
+                  </div>
+                  <div class="dl-field">
+                    <label for="dl-pf-notes">Filter / Diffuser</label>
+                    <input type="text" id="dl-pf-notes" class="dl-input" data-bind="paper.preFlashNotes" placeholder="e.g., G00, opal diffuser">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 04 · Exposure & Dodge / Burn Plan -->
+        <section class="dl-card dl-span-2" aria-labelledby="dl-sec-04">
+          <div class="dl-card-head">
+            <div>
+              <h2 id="dl-sec-04"><span class="dl-sec-num">04</span> Exposure &amp; Dodge / Burn Plan</h2>
+              <span class="dl-card-sub" id="dl-timing-hint">Timing mode: Seconds (toggle Seconds / f-Stops above)</span>
+            </div>
+            <button type="button" class="dl-btn dl-btn-sm dl-btn-primary" id="dl-btn-add-db">+ Add Step</button>
+          </div>
+
+          <div class="dl-db-empty" id="dl-db-empty">
+            Straight print &mdash; no dodge or burn steps yet. Click <strong>+ Add Step</strong> to add local adjustments.
+          </div>
+
+          <div class="dl-table-wrap" id="dl-db-table-wrap" hidden>
+            <table class="dl-table dl-db-table">
+              <thead>
+                <tr>
+                  <th class="dl-col-step">#</th>
+                  <th class="dl-col-action">Action</th>
+                  <th class="dl-col-area">Area</th>
+                  <th class="dl-col-amount" id="dl-db-amount-th">Amount (sec)</th>
+                  <th class="dl-col-tech">Technique</th>
+                  <th class="dl-col-controls"><span class="sr-only">Reorder or remove</span></th>
+                </tr>
+              </thead>
+              <tbody id="dl-db-rows"></tbody>
+            </table>
+          </div>
+
+          <p class="dl-hint">
+            Tip: The printed archival sheet includes a clean blank aspect-ratio frame so you can sketch dodge (&minus;) and burn (+) regions by hand with a pencil in the darkroom.
+          </p>
+        </section>
+
+        <!-- 05 · Wet Side — Chemistry, Wash & Toning -->
+        <section class="dl-card dl-span-2" aria-labelledby="dl-sec-05">
+          <div class="dl-card-head">
+            <div>
+              <h2 id="dl-sec-05"><span class="dl-sec-num">05</span> Wet Side &mdash; Chemistry, Wash &amp; Toning</h2>
+              <span class="dl-card-sub">B&amp;W silver gelatin bath lineup</span>
+            </div>
+            <div class="dl-bath-toggles">
+              <label class="dl-checkbox"><input type="checkbox" id="dl-toggle-dev2" data-bind-bool="chemistry.dev2Enabled"><span>Split-Dev (2nd Dev)</span></label>
+              <label class="dl-checkbox"><input type="checkbox" id="dl-toggle-2bath" data-bind-bool="chemistry.fixerTwoBath"><span>2-Bath Fixer</span></label>
+              <label class="dl-checkbox"><input type="checkbox" id="dl-toggle-washaid" data-bind-bool="chemistry.washAidEnabled"><span>Hypo Clear / Wash Aid</span></label>
+              <label class="dl-checkbox"><input type="checkbox" id="dl-toggle-toning" data-bind-bool="chemistry.toningEnabled"><span>Toning</span></label>
+            </div>
+          </div>
+
+          <div class="dl-table-wrap">
+            <table class="dl-table dl-chem-table">
+              <thead>
+                <tr>
+                  <th class="dl-col-bath">Bath</th>
+                  <th>Chemical / Method</th>
+                  <th class="dl-col-dil">Dilution</th>
+                  <th class="dl-col-temp">Temp (<span class="dl-temp-unit">&deg;C</span>)</th>
+                  <th class="dl-col-time">Time</th>
+                  <th class="dl-col-ag">Agitation</th>
+                  <th>Freshness / Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="dl-bath-label">Developer</td>
+                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.dev.chemical" list="dl-dev-chems" placeholder="e.g., Kodak Dektol" aria-label="Developer chemical"></td>
+                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.dev.dilution" placeholder="1+2" aria-label="Developer dilution"></td>
+                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.dev.temp" data-temp-field="1" inputmode="decimal" placeholder="20" aria-label="Developer temperature"></td>
+                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.dev.time" placeholder="2:00" aria-label="Developer time"></td>
+                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.dev.agitation" list="dl-agitation" placeholder="Continuous" aria-label="Developer agitation"></td>
+                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.dev.notes" placeholder="Tray, fresh, 1L" aria-label="Developer notes"></td>
+                </tr>
+                <tr id="dl-row-dev2" hidden>
+                  <td class="dl-bath-label">Developer 2</td>
+                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.dev2.chemical" list="dl-dev-chems" placeholder="e.g., Ansco 130" aria-label="Second developer chemical"></td>
+                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.dev2.dilution" placeholder="1+1" aria-label="Second developer dilution"></td>
+                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.dev2.temp" data-temp-field="1" inputmode="decimal" placeholder="20" aria-label="Second developer temperature"></td>
+                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.dev2.time" placeholder="1:00" aria-label="Second developer time"></td>
+                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.dev2.agitation" list="dl-agitation" placeholder="Continuous" aria-label="Second developer agitation"></td>
+                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.dev2.notes" placeholder="Split-dev cue" aria-label="Second developer notes"></td>
+                </tr>
+                <tr>
+                  <td class="dl-bath-label">Stop Bath</td>
+                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.stop.chemical" list="dl-stop-chems" placeholder="e.g., Indicator Stop" aria-label="Stop bath chemical"></td>
+                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.stop.dilution" placeholder="1+19" aria-label="Stop bath dilution"></td>
+                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.stop.temp" data-temp-field="1" inputmode="decimal" placeholder="20" aria-label="Stop bath temperature"></td>
+                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.stop.time" placeholder="0:30" aria-label="Stop bath time"></td>
+                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.stop.agitation" list="dl-agitation" placeholder="Continuous" aria-label="Stop bath agitation"></td>
+                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.stop.notes" placeholder="Tray" aria-label="Stop bath notes"></td>
+                </tr>
+                <tr>
+                  <td class="dl-bath-label">Fixer <span class="dl-bath-tag" id="dl-fixer-tag" hidden>2-Bath</span></td>
+                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.fixer.chemical" list="dl-fix-chems" placeholder="e.g., Ilford Rapid Fixer" aria-label="Fixer chemical"></td>
+                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.fixer.dilution" placeholder="1+4" aria-label="Fixer dilution"></td>
+                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.fixer.temp" data-temp-field="1" inputmode="decimal" placeholder="20" aria-label="Fixer temperature"></td>
+                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.fixer.time" placeholder="2:00 + 2:00" aria-label="Fixer time"></td>
+                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.fixer.agitation" list="dl-agitation" placeholder="10s / 30s" aria-label="Fixer agitation"></td>
+                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.fixer.notes" placeholder="Sheet count / capacity" aria-label="Fixer notes"></td>
+                </tr>
+                <tr id="dl-row-washaid" hidden>
+                  <td class="dl-bath-label">Wash Aid</td>
+                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.washAid.chemical" list="dl-washaid-chems" placeholder="e.g., Heico Perma Wash" aria-label="Wash aid chemical"></td>
+                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.washAid.dilution" placeholder="1+40" aria-label="Wash aid dilution"></td>
+                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.washAid.temp" data-temp-field="1" inputmode="decimal" placeholder="20" aria-label="Wash aid temperature"></td>
+                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.washAid.time" placeholder="2:00" aria-label="Wash aid time"></td>
+                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.washAid.agitation" list="dl-agitation" placeholder="Continuous" aria-label="Wash aid agitation"></td>
+                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.washAid.notes" placeholder="After brief rinse" aria-label="Wash aid notes"></td>
+                </tr>
+                <tr>
+                  <td class="dl-bath-label">Wash</td>
+                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.wash.chemical" list="dl-wash-methods" placeholder="e.g., Archival slot washer" aria-label="Wash method"></td>
+                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.wash.dilution" placeholder="Flow / &mdash;" aria-label="Wash flow rate"></td>
+                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.wash.temp" data-temp-field="1" inputmode="decimal" placeholder="20" aria-label="Wash temperature"></td>
+                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.wash.time" placeholder="45:00" aria-label="Wash time"></td>
+                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.wash.agitation" list="dl-agitation" placeholder="Flowing" aria-label="Wash agitation or flow"></td>
+                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.wash.notes" placeholder="Residual hypo test" aria-label="Wash notes"></td>
+                </tr>
+                <tr id="dl-row-toner" hidden>
+                  <td class="dl-bath-label">Toning</td>
+                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.toner.chemical" list="dl-toners" placeholder="e.g., Kodak KRST Selenium" aria-label="Toner chemical"></td>
+                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.toner.dilution" placeholder="1+19" aria-label="Toner dilution"></td>
+                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.toner.temp" data-temp-field="1" inputmode="decimal" placeholder="20" aria-label="Toner temperature"></td>
+                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.toner.time" placeholder="3:30" aria-label="Toner time"></td>
+                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.toner.agitation" list="dl-agitation" placeholder="Continuous" aria-label="Toner agitation"></td>
+                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.toner.notes" placeholder="Visual cue / shadow shift" aria-label="Toner notes"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 06 · Drying, Evaluation & Next-Session Notes -->
+        <section class="dl-card dl-span-2" aria-labelledby="dl-sec-06">
+          <div class="dl-card-head">
+            <h2 id="dl-sec-06"><span class="dl-sec-num">06</span> Drying, Evaluation &amp; Next-Session Notes</h2>
+            <span class="dl-card-sub">Finishing &amp; tonal critique</span>
+          </div>
+          <div class="dl-fields dl-cols-2">
+            <div class="dl-field dl-col-span-2">
+              <label for="dl-drying">Drying &amp; Flattening Method</label>
+              <input type="text" id="dl-drying" class="dl-input" data-bind="finishing.dryingMethod" list="dl-drying-methods" placeholder="e.g., Fiberglass screens, then dry-mount press 85&deg;C / 60s between rag board">
+            </div>
+            <div class="dl-field">
+              <label for="dl-eval">Tonal Evaluation (Highlights / Midtones / Shadows)</label>
+              <textarea id="dl-eval" class="dl-textarea" rows="3" data-bind="finishing.evaluation" placeholder="Highlight separation, shadow depth, spotting notes, tone shift after toning&hellip;"></textarea>
+            </div>
+            <div class="dl-field">
+              <label for="dl-next-notes">Adjustments for Next Session</label>
+              <textarea id="dl-next-notes" class="dl-textarea" rows="3" data-bind="finishing.nextNotes" placeholder="e.g., Try +1/4 stop hard filter on shadows; reduce sky burn by 2s&hellip;"></textarea>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+
+    <!-- Datalist Presets for Fast Entry -->
+    <datalist id="dl-film-stocks">
+      <option value="Ilford HP5 Plus 400">
+      <option value="Ilford FP4 Plus 125">
+      <option value="Ilford Delta 100">
+      <option value="Ilford Delta 400">
+      <option value="Ilford Pan F Plus 50">
+      <option value="Kodak Tri-X 400">
+      <option value="Kodak T-Max 100">
+      <option value="Kodak T-Max 400">
+      <option value="Fomapan 100 Classic">
+      <option value="Fomapan 400 Action">
+      <option value="Fujifilm Neopan Acros II 100">
+    </datalist>
+    <datalist id="dl-film-formats">
+      <option value="35mm">
+      <option value="6x4.5">
+      <option value="6x6">
+      <option value="6x7">
+      <option value="6x9">
+      <option value="4x5">
+      <option value="5x7">
+      <option value="8x10">
+    </datalist>
+    <datalist id="dl-paper-sizes">
+      <option value="4×5&quot;">
+      <option value="5×7&quot;">
+      <option value="8×10&quot;">
+      <option value="10×12&quot;">
+      <option value="11×14&quot;">
+      <option value="12×16&quot;">
+      <option value="16×20&quot;">
+      <option value="20×24&quot;">
+      <option value="10×15 cm">
+      <option value="13×18 cm">
+      <option value="18×24 cm">
+      <option value="24×30 cm">
+      <option value="30×40 cm">
+      <option value="40×50 cm">
+      <option value="50×60 cm">
+    </datalist>
+    <datalist id="dl-papers">
+      <option value="Ilford MG FB Classic">
+      <option value="Ilford MG FB Warmtone">
+      <option value="Ilford MG FB Cooltone">
+      <option value="Ilford MG RC Deluxe">
+      <option value="Ilford MG RC Portfolio">
+      <option value="Fomabrom Variant 111">
+      <option value="Fomatone MG Classic 131">
+      <option value="Adox MCC 110">
+      <option value="Bergger Prestige Variable CB">
+    </datalist>
+    <datalist id="dl-surfaces">
+      <option value="Glossy">
+      <option value="Pearl / Semi-Matte">
+      <option value="Semi-Gloss">
+      <option value="Matte">
+      <option value="Satin">
+      <option value="Chamois">
+    </datalist>
+    <datalist id="dl-dev-chems">
+      <option value="Kodak Dektol">
+      <option value="Ilford Multigrade Developer">
+      <option value="Ilford Bromophen">
+      <option value="Ilford Warmtone Developer">
+      <option value="Ansco 130">
+      <option value="Adox Neutol NE">
+      <option value="Ethol LPD">
+      <option value="Moersch Eco 4812">
+    </datalist>
+    <datalist id="dl-stop-chems">
+      <option value="Kodak Indicator Stop Bath">
+      <option value="Ilford Ilfostop">
+      <option value="Citric Acid">
+      <option value="Water Stop">
+    </datalist>
+    <datalist id="dl-fix-chems">
+      <option value="Ilford Rapid Fixer">
+      <option value="Ilford Hypam">
+      <option value="TF-4 Alkaline Fixer">
+      <option value="TF-5 Archival Fixer">
+      <option value="Kodak Rapid Fixer">
+    </datalist>
+    <datalist id="dl-washaid-chems">
+      <option value="Heico Perma Wash">
+      <option value="Kodak Hypo Clearing Agent">
+      <option value="Ilford Washaid">
+    </datalist>
+    <datalist id="dl-wash-methods">
+      <option value="Archival slot washer">
+      <option value="Siphon tray washer">
+      <option value="Running water tray">
+      <option value="Ilford archival sequence">
+    </datalist>
+    <datalist id="dl-toners">
+      <option value="Kodak KRST Selenium">
+      <option value="Ilford Harman Selenium">
+      <option value="Berg / Moersch Sepia">
+      <option value="Nelson Gold Toner">
+    </datalist>
+    <datalist id="dl-agitation">
+      <option value="Continuous">
+      <option value="Continuous gentle rock">
+      <option value="10s / 30s">
+      <option value="10s / 60s">
+      <option value="Flowing">
+      <option value="Constant first 30s, then 10s/30s">
+    </datalist>
+    <datalist id="dl-drying-methods">
+      <option value="Fiberglass screens, air dry">
+      <option value="Hang dry with clips">
+      <option value="Blotter book">
+      <option value="Screen dry + dry-mount press 85°C 60s">
+      <option value="RC drying rack">
+    </datalist>
+  </div>
+
+  <!-- On-Screen Sheet Preview Banner -->
+  <div class="dl-preview-banner" id="dl-preview-banner" hidden>
+    <span class="dl-preview-label">Archival Print Sheet Preview &middot; Fits US Letter &amp; A4</span>
+    <div class="dl-preview-actions">
+      <button type="button" class="dl-btn dl-btn-sm dl-btn-safelight" id="dl-preview-safelight" aria-pressed="false">Safelight</button>
+      <button type="button" class="dl-btn dl-btn-sm" id="dl-preview-back">Back to Editor</button>
+      <button type="button" class="dl-btn dl-btn-sm" id="dl-preview-print-blank">Print Blank</button>
+      <button type="button" class="dl-btn dl-btn-sm dl-btn-primary" id="dl-preview-print">Print / Save PDF</button>
+    </div>
+  </div>
+
+  <!-- Single-Page Printable Archival Sheet (US Letter + A4 safe area) -->
+  <article class="dl-sheet" id="dl-print-sheet" aria-label="Printable darkroom archival print sheet"></article>
+
+  <!-- Darkroom-Safe In-Page Confirm / Prompt Modal (replaces white OS confirm/prompt dialogs) -->
+  <div class="dl-modal-backdrop" id="dl-modal" role="dialog" aria-modal="true" aria-labelledby="dl-modal-title" hidden>
+    <div class="dl-modal-card">
+      <h2 class="dl-modal-title" id="dl-modal-title">Confirm</h2>
+      <p class="dl-modal-msg" id="dl-modal-msg"></p>
+      <input type="text" class="dl-input" id="dl-modal-input" hidden>
+      <div class="dl-modal-actions">
+        <button type="button" class="dl-btn dl-btn-sm" id="dl-modal-cancel">Cancel</button>
+        <button type="button" class="dl-btn dl-btn-sm dl-btn-primary" id="dl-modal-confirm">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+{{ end }}
+
+{{ define "scripts" }}
+  {{- $storage := resources.Get "js/darkroom-log-storage.js" -}}
+  {{- $app := resources.Get "js/darkroom-log-app.js" -}}
+  {{- $bundle := slice $storage $app | resources.Concat "js/darkroom-log.bundle.js" | minify | fingerprint -}}
+  <script src="{{ $bundle.RelPermalink }}" defer></script>
+{{ end }}
