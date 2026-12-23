@@ -111,6 +111,7 @@
       },
       chemistry: {
         dev2Enabled: false,
+        stopEnabled: false,
         fixerTwoBath: false,
         washAidEnabled: false,
         toningEnabled: false,
@@ -142,6 +143,7 @@
     s.paper.filterGrade = '';
     s.paper.splitSoftGrade = '';
     s.paper.splitHardGrade = '';
+    s.chemistry.stopEnabled = true;
     s.chemistry.washAidEnabled = true;
     s.chemistry.toningEnabled = true;
     s.exposure.steps = [
@@ -216,6 +218,7 @@
       },
       chemistry: {
         dev2Enabled: false,
+        stopEnabled: true,
         fixerTwoBath: true,
         washAidEnabled: true,
         toningEnabled: true,
@@ -301,6 +304,7 @@
         },
         chemistry: {
           dev2Enabled: false,
+          stopEnabled: true,
           fixerTwoBath: true,
           washAidEnabled: true,
           toningEnabled: true,
@@ -340,6 +344,7 @@
         },
         chemistry: {
           dev2Enabled: false,
+          stopEnabled: true,
           fixerTwoBath: false,
           washAidEnabled: false,
           toningEnabled: false,
@@ -435,6 +440,12 @@
 
     if (isPlainObject(raw.chemistry)) {
       mergeStrings(base.chemistry, raw.chemistry);
+      if (!Object.prototype.hasOwnProperty.call(raw.chemistry, 'stopEnabled')) {
+        var stBath = base.chemistry.stop;
+        base.chemistry.stopEnabled = Boolean(
+          stBath && (stBath.chemical || stBath.dilution || stBath.temp || stBath.time || stBath.agitation || stBath.notes)
+        );
+      }
     }
 
     mergeStrings(base.finishing, raw.finishing);
@@ -511,11 +522,17 @@
       }
     }
     if (isPlainObject(kitData.chemistry)) {
-      var flags = ['dev2Enabled', 'fixerTwoBath', 'washAidEnabled', 'toningEnabled'];
+      var flags = ['dev2Enabled', 'stopEnabled', 'fixerTwoBath', 'washAidEnabled', 'toningEnabled'];
       for (var fi = 0; fi < flags.length; fi++) {
         var fl = flags[fi];
         if (Object.prototype.hasOwnProperty.call(kitData.chemistry, fl)) {
           next.chemistry[fl] = Boolean(kitData.chemistry[fl]);
+        }
+      }
+      if (!Object.prototype.hasOwnProperty.call(kitData.chemistry, 'stopEnabled') && isPlainObject(kitData.chemistry.stop)) {
+        var ksb = kitData.chemistry.stop;
+        if (ksb.chemical || ksb.dilution || ksb.temp || ksb.time || ksb.agitation || ksb.notes) {
+          next.chemistry.stopEnabled = true;
         }
       }
       var baths = ['dev', 'dev2', 'stop', 'fixer', 'washAid', 'wash', 'toner'];
@@ -760,6 +777,70 @@
   function formatSec(n) {
     var r = round1(n);
     return r.toFixed(1) + 's';
+  }
+
+  function parseDilutionNumber(str) {
+    if (str === null || str === undefined) return '';
+    var s = String(str).trim();
+    if (!s) return '';
+    if (/^stock$/i.test(s) || s === '0') return '0';
+    var m = s.match(/^1\s*[+:]\s*(\d+(?:[.,]\d+)?)$/);
+    if (m) return m[1].replace(',', '.');
+    if (/^\d+(?:[.,]\d+)?$/.test(s)) return s.replace(',', '.');
+    return '';
+  }
+
+  function formatDilutionFromNumber(val) {
+    if (val === null || val === undefined) return '';
+    var s = String(val).trim().replace(/,/g, '.');
+    if (!s) return '';
+    if (s === '0') return 'Stock';
+    if (/^\d+(?:\.\d+)?$/.test(s)) return '1+' + s;
+    return s;
+  }
+
+  function parseBathTimeParts(str) {
+    if (str === null || str === undefined) return { min: '', sec: '' };
+    var s = String(str).trim();
+    if (!s) return { min: '', sec: '' };
+    if (s.indexOf('+') !== -1) s = s.split('+')[0].trim();
+    var mc = s.match(/^(\d+)\s*:\s*(\d{1,2})$/);
+    if (mc) {
+      return { min: mc[1], sec: pad2(parseInt(mc[2], 10)) };
+    }
+    var mm = s.match(/^(\d+(?:\.\d+)?)\s*m(?:in)?$/i);
+    if (mm) return { min: mm[1], sec: '' };
+    var ms = s.match(/^(\d+)\s*s(?:ec)?$/i);
+    if (ms) return { min: '', sec: ms[1] };
+    if (/^\d+$/.test(s)) return { min: s, sec: '' };
+    return { min: '', sec: '' };
+  }
+
+  function formatBathTimeParts(minStr, secStr) {
+    var m = String(minStr === null || minStr === undefined ? '' : minStr).replace(/[^\d]/g, '');
+    var s = String(secStr === null || secStr === undefined ? '' : secStr).replace(/[^\d]/g, '');
+    if (!m && !s) return '';
+    var mNum = m ? parseInt(m, 10) : 0;
+    var sNum = s ? parseInt(s, 10) : 0;
+    if (sNum >= 60) {
+      mNum += Math.floor(sNum / 60);
+      sNum = sNum % 60;
+    }
+    return mNum + ':' + pad2(sNum);
+  }
+
+  function parseFStopNumber(str) {
+    if (str === null || str === undefined) return '';
+    var s = String(str).trim().replace(/^f\s*\/\s*/i, '').replace(/,/g, '.');
+    if (!s) return '';
+    return /^\d+(?:\.\d+)?$/.test(s) ? s : '';
+  }
+
+  function formatFStopNumber(val) {
+    if (val === null || val === undefined) return '';
+    var s = String(val).trim().replace(/^f\s*\/\s*/i, '').replace(/,/g, '.');
+    if (!s) return '';
+    return /^\d+(?:\.\d+)?$/.test(s) ? 'f/' + s : s;
   }
 
   var VULGAR_FRACTIONS = {
@@ -1054,6 +1135,12 @@
     computeCenteredMargins: computeCenteredMargins,
     getEffectiveBaseSeconds: getEffectiveBaseSeconds,
     formatSec: formatSec,
+    parseDilutionNumber: parseDilutionNumber,
+    formatDilutionFromNumber: formatDilutionFromNumber,
+    parseBathTimeParts: parseBathTimeParts,
+    formatBathTimeParts: formatBathTimeParts,
+    parseFStopNumber: parseFStopNumber,
+    formatFStopNumber: formatFStopNumber,
     serializeBackup: serializeBackup,
     parseImportedJson: parseImportedJson
   };

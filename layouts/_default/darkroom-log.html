@@ -188,27 +188,32 @@
               </select>
             </div>
 
-            <div class="dl-field">
+            <div class="dl-field dl-col-span-2">
               <label for="dl-neg-id">Negative ID (Binder / Roll / Frame)</label>
               <input type="text" id="dl-neg-id" class="dl-input dl-mono" data-bind="print.negativeId" placeholder="e.g., B03-R12-F04">
             </div>
-            <div class="dl-field">
-              <label for="dl-edition">Edition / Print #</label>
-              <input type="text" id="dl-edition" class="dl-input" data-bind="print.edition" placeholder="e.g., Work #2 or AP 1/5">
-            </div>
-            <div class="dl-field">
-              <label for="dl-film-stock">Film Stock</label>
-              <input type="text" id="dl-film-stock" class="dl-input" data-bind="print.filmStock" list="dl-film-stocks" placeholder="e.g., Ilford HP5 Plus 400">
-            </div>
-            <div class="dl-field">
-              <label for="dl-film-format">Film Format</label>
-              <input type="text" id="dl-film-format" class="dl-input" data-bind="print.filmFormat" list="dl-film-formats" placeholder="e.g., 4x5, 6x7, 35mm">
-            </div>
 
-            <div class="dl-field dl-col-span-4">
-              <label for="dl-film-dev">Film Developer / Negative Notes</label>
-              <input type="text" id="dl-film-dev" class="dl-input" data-bind="print.filmDev" placeholder="e.g., Pyrocat-HD 1:1:100, 11 min @ 20&deg;C, N-1 contraction">
-            </div>
+            <details class="dl-optional dl-col-span-4" data-opt-group="id">
+              <summary>Edition &amp; Film Details <span class="dl-opt-count" hidden></span></summary>
+              <div class="dl-optional-body dl-fields dl-cols-3">
+                <div class="dl-field">
+                  <label for="dl-edition">Edition / Print #</label>
+                  <input type="text" id="dl-edition" class="dl-input" data-bind="print.edition" placeholder="e.g., Work #2 or AP 1/5">
+                </div>
+                <div class="dl-field">
+                  <label for="dl-film-stock">Film Stock</label>
+                  <input type="text" id="dl-film-stock" class="dl-input" data-bind="print.filmStock" list="dl-film-stocks" placeholder="e.g., Ilford HP5 Plus 400">
+                </div>
+                <div class="dl-field">
+                  <label for="dl-film-format">Film Format</label>
+                  <input type="text" id="dl-film-format" class="dl-input" data-bind="print.filmFormat" list="dl-film-formats" placeholder="e.g., 4x5, 6x7, 35mm">
+                </div>
+                <div class="dl-field dl-col-span-3">
+                  <label for="dl-film-dev">Film Developer / Negative Notes</label>
+                  <input type="text" id="dl-film-dev" class="dl-input" data-bind="print.filmDev" placeholder="e.g., Pyrocat-HD 1:1:100, 11 min @ 20&deg;C, N-1 contraction">
+                </div>
+              </div>
+            </details>
           </div>
         </section>
 
@@ -219,48 +224,30 @@
             <span class="dl-card-sub">Reproducible geometry</span>
           </div>
           <div class="dl-fields dl-cols-2">
-            <div class="dl-field">
-              <label for="dl-enlarger-model">Enlarger Model</label>
-              <input type="text" id="dl-enlarger-model" class="dl-input" data-bind="enlarger.model" placeholder="e.g., Beseler 45MXT">
-            </div>
-            <div class="dl-field">
-              <label for="dl-head-type">Head / Light Source</label>
-              <select id="dl-head-type" class="dl-select" data-bind="enlarger.headType">
-                <option value="Diffuser">Diffuser</option>
-                <option value="Condenser">Condenser</option>
-                <option value="Cold Light">Cold Light</option>
-                <option value="Dichroic VC">Dichroic VC</option>
-                <option value="LED VC">LED VC</option>
-                <option value="Point Source">Point Source</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-
-            <div class="dl-field dl-col-span-2">
-              <label for="dl-lens">Enlarging Lens &amp; Focal Length</label>
-              <input type="text" id="dl-lens" class="dl-input" data-bind="enlarger.lens" placeholder="e.g., Rodenstock Rodagon 150mm f/5.6">
-            </div>
-
             <div class="dl-field dl-col-span-2">
               <label for="dl-fstop">Working Aperture (f-Stop)</label>
-              <input type="text" id="dl-fstop" class="dl-input dl-mono" data-bind="enlarger.fStop" placeholder="e.g., f/11">
+              <div class="dl-num-compound dl-fstop-compound">
+                <span class="dl-num-prefix">f/</span>
+                <input type="text" id="dl-fstop" class="dl-input dl-mono" data-bind-fstop="enlarger.fStop" inputmode="decimal" placeholder="11" aria-label="Working aperture f-number">
+              </div>
               <div class="dl-chips" data-chip-target="enlarger.fStop" aria-label="Quick f-stop presets">
                 <button type="button" class="dl-chip" data-chip-value="f/4">f/4</button>
+                <button type="button" class="dl-chip" data-chip-value="f/4.8">f/4.8</button>
                 <button type="button" class="dl-chip" data-chip-value="f/5.6">f/5.6</button>
+                <button type="button" class="dl-chip" data-chip-value="f/6.7">f/6.7</button>
                 <button type="button" class="dl-chip" data-chip-value="f/8">f/8</button>
+                <button type="button" class="dl-chip" data-chip-value="f/9.5">f/9.5</button>
                 <button type="button" class="dl-chip" data-chip-value="f/11">f/11</button>
+                <button type="button" class="dl-chip" data-chip-value="f/13.5">f/13.5</button>
                 <button type="button" class="dl-chip" data-chip-value="f/16">f/16</button>
+                <button type="button" class="dl-chip" data-chip-value="f/19">f/19</button>
                 <button type="button" class="dl-chip" data-chip-value="f/22">f/22</button>
               </div>
             </div>
 
-            <div class="dl-field">
+            <div class="dl-field dl-col-span-2">
               <label for="dl-height">Column Height / Scale <span class="dl-unit-inline">(<span class="dl-dim-unit">in</span> or cm)</span></label>
               <input type="text" id="dl-height" class="dl-input dl-mono" data-bind="enlarger.height" inputmode="decimal" placeholder="e.g., 44.2">
-            </div>
-            <div class="dl-field">
-              <label for="dl-carrier">Negative Carrier</label>
-              <input type="text" id="dl-carrier" class="dl-input" data-bind="enlarger.carrier" placeholder="e.g., AN Glass / Filed rebate">
             </div>
 
             <div class="dl-field dl-col-span-2">
@@ -287,44 +274,75 @@
               </div>
             </div>
 
-            <div class="dl-field">
-              <label for="dl-image-length">Image Width <span class="dl-unit-inline">(<span class="dl-dim-unit">in</span>)</span></label>
-              <input type="text" id="dl-image-length" class="dl-input dl-mono" data-bind="enlarger.imageLength" inputmode="decimal" placeholder="e.g., 7">
-            </div>
-            <div class="dl-field">
-              <label for="dl-image-height">Image Height <span class="dl-unit-inline">(<span class="dl-dim-unit">in</span>)</span></label>
-              <input type="text" id="dl-image-height" class="dl-input dl-mono" data-bind="enlarger.imageHeight" inputmode="decimal" placeholder="e.g., 9">
-            </div>
+            <details class="dl-optional dl-col-span-2" data-opt-group="enlarger">
+              <summary>Enlarger, Lens &amp; Easel Margins <span class="dl-opt-count" hidden></span></summary>
+              <div class="dl-optional-body dl-fields dl-cols-2">
+                <div class="dl-field">
+                  <label for="dl-enlarger-model">Enlarger Model</label>
+                  <input type="text" id="dl-enlarger-model" class="dl-input" data-bind="enlarger.model" placeholder="e.g., Beseler 45MXT">
+                </div>
+                <div class="dl-field">
+                  <label for="dl-head-type">Head / Light Source</label>
+                  <select id="dl-head-type" class="dl-select" data-bind="enlarger.headType">
+                    <option value="Diffuser">Diffuser</option>
+                    <option value="Condenser">Condenser</option>
+                    <option value="Cold Light">Cold Light</option>
+                    <option value="Dichroic VC">Dichroic VC</option>
+                    <option value="LED VC">LED VC</option>
+                    <option value="Point Source">Point Source</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
 
-            <div class="dl-field dl-col-span-2">
-              <div class="dl-margins-header">
-                <label>Easel Blade Margins <span class="dl-unit-inline">(<span class="dl-dim-unit">in</span>)</span></label>
-                <div class="dl-margins-meta">
-                  <span class="dl-margins-status" id="dl-margins-status">Enter width &amp; height to auto-center</span>
-                  <button type="button" class="dl-btn dl-btn-xs" id="dl-btn-recenter" hidden>Re-center</button>
+                <div class="dl-field dl-col-span-2">
+                  <label for="dl-lens">Enlarging Lens &amp; Focal Length</label>
+                  <input type="text" id="dl-lens" class="dl-input" data-bind="enlarger.lens" placeholder="e.g., Rodenstock Rodagon 150mm f/5.6">
+                </div>
+
+                <div class="dl-field">
+                  <label for="dl-carrier">Negative Carrier</label>
+                  <input type="text" id="dl-carrier" class="dl-input" data-bind="enlarger.carrier" placeholder="e.g., AN Glass / Filed rebate">
+                </div>
+                <div class="dl-field">
+                  <label for="dl-sketch-aspect">Printed Sketch Box Aspect</label>
+                  <select id="dl-sketch-aspect" class="dl-select" data-bind="enlarger.sketchAspect">
+                    <option value="4:5">4:5 Portrait (8&times;10)</option>
+                    <option value="5:4">5:4 Landscape (10&times;8)</option>
+                    <option value="2:3">2:3 Portrait (35mm)</option>
+                    <option value="3:2">3:2 Landscape (35mm)</option>
+                    <option value="5:7">5:7 Portrait</option>
+                    <option value="7:5">7:5 Landscape</option>
+                    <option value="1:1">1:1 Square (6&times;6)</option>
+                    <option value="none">Hide Sketch Box</option>
+                  </select>
+                </div>
+
+                <div class="dl-field">
+                  <label for="dl-image-length">Image Width <span class="dl-unit-inline">(<span class="dl-dim-unit">in</span>)</span></label>
+                  <input type="text" id="dl-image-length" class="dl-input dl-mono" data-bind="enlarger.imageLength" inputmode="decimal" placeholder="e.g., 7">
+                </div>
+                <div class="dl-field">
+                  <label for="dl-image-height">Image Height <span class="dl-unit-inline">(<span class="dl-dim-unit">in</span>)</span></label>
+                  <input type="text" id="dl-image-height" class="dl-input dl-mono" data-bind="enlarger.imageHeight" inputmode="decimal" placeholder="e.g., 9">
+                </div>
+
+                <div class="dl-field dl-col-span-2">
+                  <div class="dl-margins-header">
+                    <label>Easel Blade Margins <span class="dl-unit-inline">(<span class="dl-dim-unit">in</span>)</span></label>
+                    <div class="dl-margins-meta">
+                      <span class="dl-margins-status" id="dl-margins-status">Enter width &amp; height to auto-center</span>
+                      <button type="button" class="dl-btn dl-btn-xs" id="dl-btn-recenter" hidden>Re-center</button>
+                    </div>
+                  </div>
+                  <div class="dl-margins-row">
+                    <label class="dl-mini-field"><span>Top</span><input type="text" class="dl-input dl-mono" data-bind="enlarger.marginTop" inputmode="decimal" placeholder="0.5" aria-label="Top easel margin"></label>
+                    <label class="dl-mini-field"><span>Bottom</span><input type="text" class="dl-input dl-mono" data-bind="enlarger.marginBottom" inputmode="decimal" placeholder="0.5" aria-label="Bottom easel margin"></label>
+                    <label class="dl-mini-field"><span>Left</span><input type="text" class="dl-input dl-mono" data-bind="enlarger.marginLeft" inputmode="decimal" placeholder="0.5" aria-label="Left easel margin"></label>
+                    <label class="dl-mini-field"><span>Right</span><input type="text" class="dl-input dl-mono" data-bind="enlarger.marginRight" inputmode="decimal" placeholder="0.5" aria-label="Right easel margin"></label>
+                  </div>
                 </div>
               </div>
-              <div class="dl-margins-row">
-                <label class="dl-mini-field"><span>Top</span><input type="text" class="dl-input dl-mono" data-bind="enlarger.marginTop" inputmode="decimal" placeholder="0.5" aria-label="Top easel margin"></label>
-                <label class="dl-mini-field"><span>Bottom</span><input type="text" class="dl-input dl-mono" data-bind="enlarger.marginBottom" inputmode="decimal" placeholder="0.5" aria-label="Bottom easel margin"></label>
-                <label class="dl-mini-field"><span>Left</span><input type="text" class="dl-input dl-mono" data-bind="enlarger.marginLeft" inputmode="decimal" placeholder="0.5" aria-label="Left easel margin"></label>
-                <label class="dl-mini-field"><span>Right</span><input type="text" class="dl-input dl-mono" data-bind="enlarger.marginRight" inputmode="decimal" placeholder="0.5" aria-label="Right easel margin"></label>
-              </div>
-            </div>
-
-            <div class="dl-field dl-col-span-2">
-              <label for="dl-sketch-aspect">Printed Sketch Box Aspect</label>
-              <select id="dl-sketch-aspect" class="dl-select" data-bind="enlarger.sketchAspect">
-                <option value="4:5">4:5 Portrait (8&times;10)</option>
-                <option value="5:4">5:4 Landscape (10&times;8)</option>
-                <option value="2:3">2:3 Portrait (35mm)</option>
-                <option value="3:2">3:2 Landscape (35mm)</option>
-                <option value="5:7">5:7 Portrait</option>
-                <option value="7:5">7:5 Landscape</option>
-                <option value="1:1">1:1 Square (6&times;6)</option>
-                <option value="none">Hide Sketch Box</option>
-              </select>
-            </div>
+            </details>
           </div>
         </section>
 
@@ -340,21 +358,12 @@
               <input type="text" id="dl-paper-name" class="dl-input" data-bind="paper.name" list="dl-papers" placeholder="e.g., Ilford MG FB Classic">
             </div>
 
-            <div class="dl-field">
+            <div class="dl-field dl-col-span-2">
               <label>Paper Base</label>
               <div class="dl-segmented" role="group" aria-label="Paper base">
                 <button type="button" class="dl-seg-btn is-active" data-field-seg="paper.base" data-seg-val="FB" aria-pressed="true">FB (Fiber)</button>
                 <button type="button" class="dl-seg-btn" data-field-seg="paper.base" data-seg-val="RC" aria-pressed="false">RC</button>
               </div>
-            </div>
-            <div class="dl-field">
-              <label for="dl-paper-surface">Surface</label>
-              <input type="text" id="dl-paper-surface" class="dl-input" data-bind="paper.surface" list="dl-surfaces" placeholder="e.g., Glossy, Pearl, Matte">
-            </div>
-
-            <div class="dl-field dl-col-span-2">
-              <label for="dl-paper-batch">Paper Batch / Expiry / Notes</label>
-              <input type="text" id="dl-paper-batch" class="dl-input" data-bind="paper.batch" placeholder="e.g., Fresh box, lot #2419">
             </div>
 
             <div class="dl-field dl-col-span-2">
@@ -371,7 +380,7 @@
               <div class="dl-fields dl-cols-2">
                 <div class="dl-field">
                   <label for="dl-filter-grade" id="dl-filter-grade-label">Contrast Grade / Filter</label>
-                  <input type="text" id="dl-filter-grade" class="dl-input dl-mono" data-bind="paper.filterGrade" placeholder="e.g., 2.5 or M45 / Y10">
+                  <input type="text" id="dl-filter-grade" class="dl-input dl-mono" data-bind="paper.filterGrade" inputmode="decimal" placeholder="e.g., 2.5 or M45 / Y10">
                 </div>
                 <div class="dl-field">
                   <label for="dl-base-time">Base Exposure (sec)</label>
@@ -401,7 +410,7 @@
               <div class="dl-fields dl-cols-2">
                 <div class="dl-field">
                   <label for="dl-split-soft-grade">Soft Filter (Highlights)</label>
-                  <input type="text" id="dl-split-soft-grade" class="dl-input dl-mono" data-bind="paper.splitSoftGrade" placeholder="e.g., 00">
+                  <input type="text" id="dl-split-soft-grade" class="dl-input dl-mono" data-bind="paper.splitSoftGrade" inputmode="decimal" placeholder="e.g., 00">
                 </div>
                 <div class="dl-field">
                   <label for="dl-split-soft-time">Soft Exposure (sec)</label>
@@ -409,7 +418,7 @@
                 </div>
                 <div class="dl-field">
                   <label for="dl-split-hard-grade">Hard Filter (Shadows)</label>
-                  <input type="text" id="dl-split-hard-grade" class="dl-input dl-mono" data-bind="paper.splitHardGrade" placeholder="e.g., 4.5">
+                  <input type="text" id="dl-split-hard-grade" class="dl-input dl-mono" data-bind="paper.splitHardGrade" inputmode="decimal" placeholder="e.g., 4.5">
                 </div>
                 <div class="dl-field">
                   <label for="dl-split-hard-time">Hard Exposure (sec)</label>
@@ -418,28 +427,45 @@
               </div>
             </div>
 
-            <div class="dl-field dl-col-span-2 dl-subtoggle-wrap">
-              <label class="dl-checkbox">
-                <input type="checkbox" id="dl-preflash-toggle" data-bind-bool="paper.preFlashEnabled">
-                <span>Include Pre-Flash Exposure</span>
-              </label>
-              <div class="dl-preflash-fields" id="dl-preflash-fields" hidden>
-                <div class="dl-fields dl-cols-3">
-                  <div class="dl-field">
-                    <label for="dl-pf-time">Time (sec)</label>
-                    <input type="text" id="dl-pf-time" class="dl-input dl-mono" data-bind="paper.preFlashTime" inputmode="decimal" placeholder="e.g., 1.2">
-                  </div>
-                  <div class="dl-field">
-                    <label for="dl-pf-stop">f-Stop</label>
-                    <input type="text" id="dl-pf-stop" class="dl-input dl-mono" data-bind="paper.preFlashStop" placeholder="e.g., f/16">
-                  </div>
-                  <div class="dl-field">
-                    <label for="dl-pf-notes">Filter / Diffuser</label>
-                    <input type="text" id="dl-pf-notes" class="dl-input" data-bind="paper.preFlashNotes" placeholder="e.g., G00, opal diffuser">
+            <details class="dl-optional dl-col-span-2" data-opt-group="paper">
+              <summary>Surface, Batch &amp; Pre-Flash <span class="dl-opt-count" hidden></span></summary>
+              <div class="dl-optional-body dl-fields dl-cols-2">
+                <div class="dl-field">
+                  <label for="dl-paper-surface">Surface</label>
+                  <input type="text" id="dl-paper-surface" class="dl-input" data-bind="paper.surface" list="dl-surfaces" placeholder="e.g., Glossy, Pearl, Matte">
+                </div>
+                <div class="dl-field">
+                  <label for="dl-paper-batch">Paper Batch / Expiry / Notes</label>
+                  <input type="text" id="dl-paper-batch" class="dl-input" data-bind="paper.batch" placeholder="e.g., Fresh box, lot #2419">
+                </div>
+
+                <div class="dl-field dl-col-span-2 dl-subtoggle-wrap">
+                  <label class="dl-checkbox">
+                    <input type="checkbox" id="dl-preflash-toggle" data-bind-bool="paper.preFlashEnabled">
+                    <span>Include Pre-Flash Exposure</span>
+                  </label>
+                  <div class="dl-preflash-fields" id="dl-preflash-fields" hidden>
+                    <div class="dl-fields dl-cols-3">
+                      <div class="dl-field">
+                        <label for="dl-pf-time">Time (sec)</label>
+                        <input type="text" id="dl-pf-time" class="dl-input dl-mono" data-bind="paper.preFlashTime" inputmode="decimal" placeholder="e.g., 1.2">
+                      </div>
+                      <div class="dl-field">
+                        <label for="dl-pf-stop">f-Stop</label>
+                        <div class="dl-num-compound dl-fstop-compound">
+                          <span class="dl-num-prefix">f/</span>
+                          <input type="text" id="dl-pf-stop" class="dl-input dl-mono" data-bind-fstop="paper.preFlashStop" inputmode="decimal" placeholder="16" aria-label="Pre-flash f-number">
+                        </div>
+                      </div>
+                      <div class="dl-field">
+                        <label for="dl-pf-notes">Filter / Diffuser</label>
+                        <input type="text" id="dl-pf-notes" class="dl-input" data-bind="paper.preFlashNotes" placeholder="e.g., G00, opal diffuser">
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
+            </details>
           </div>
         </section>
 
@@ -486,89 +512,91 @@
               <span class="dl-card-sub">B&amp;W silver gelatin bath lineup</span>
             </div>
             <div class="dl-bath-toggles">
+              <label class="dl-checkbox"><input type="checkbox" id="dl-toggle-stop" data-bind-bool="chemistry.stopEnabled"><span>Stop Bath</span></label>
               <label class="dl-checkbox"><input type="checkbox" id="dl-toggle-dev2" data-bind-bool="chemistry.dev2Enabled"><span>Split-Dev (2nd Dev)</span></label>
               <label class="dl-checkbox"><input type="checkbox" id="dl-toggle-2bath" data-bind-bool="chemistry.fixerTwoBath"><span>2-Bath Fixer</span></label>
               <label class="dl-checkbox"><input type="checkbox" id="dl-toggle-washaid" data-bind-bool="chemistry.washAidEnabled"><span>Hypo Clear / Wash Aid</span></label>
               <label class="dl-checkbox"><input type="checkbox" id="dl-toggle-toning" data-bind-bool="chemistry.toningEnabled"><span>Toning</span></label>
+              <label class="dl-checkbox dl-toggle-details-label"><input type="checkbox" id="dl-toggle-chem-details"><span>Show Agitation &amp; Notes</span></label>
             </div>
           </div>
 
           <div class="dl-table-wrap">
-            <table class="dl-table dl-chem-table">
+            <table class="dl-table dl-chem-table" id="dl-chem-table">
               <thead>
                 <tr>
                   <th class="dl-col-bath">Bath</th>
                   <th>Chemical / Method</th>
-                  <th class="dl-col-dil">Dilution</th>
+                  <th class="dl-col-dil">Dilution <span class="dl-th-hint">(0 = Stock)</span></th>
                   <th class="dl-col-temp">Temp (<span class="dl-temp-unit">&deg;C</span>)</th>
                   <th class="dl-col-time">Time</th>
-                  <th class="dl-col-ag">Agitation</th>
-                  <th>Freshness / Notes</th>
+                  <th class="dl-col-ag dl-col-optional">Agitation</th>
+                  <th class="dl-col-optional">Freshness / Notes</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td class="dl-bath-label">Developer</td>
                   <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.dev.chemical" list="dl-dev-chems" placeholder="e.g., Kodak Dektol" aria-label="Developer chemical"></td>
-                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.dev.dilution" placeholder="1+2" aria-label="Developer dilution"></td>
+                  <td><div class="dl-num-compound"><span class="dl-num-prefix">1+</span><input type="text" class="dl-input dl-input-sm dl-mono" data-bind-dilution="chemistry.dev.dilution" inputmode="decimal" placeholder="2" title="0 = Stock" aria-label="Developer dilution parts water (0 for Stock)"></div></td>
                   <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.dev.temp" data-temp-field="1" inputmode="decimal" placeholder="20" aria-label="Developer temperature"></td>
-                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.dev.time" placeholder="2:00" aria-label="Developer time"></td>
-                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.dev.agitation" list="dl-agitation" placeholder="Continuous" aria-label="Developer agitation"></td>
-                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.dev.notes" placeholder="Tray, fresh, 1L" aria-label="Developer notes"></td>
+                  <td><div class="dl-time-compound"><input type="text" class="dl-input dl-input-sm dl-mono dl-time-min" data-bind-time="chemistry.dev.time" data-time-part="min" inputmode="numeric" pattern="[0-9]*" placeholder="2" aria-label="Developer minutes"><span class="dl-time-sep">m</span><input type="text" class="dl-input dl-input-sm dl-mono dl-time-sec" data-bind-time="chemistry.dev.time" data-time-part="sec" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="00" aria-label="Developer seconds"><span class="dl-time-sep">s</span></div></td>
+                  <td class="dl-col-optional"><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.dev.agitation" list="dl-agitation" placeholder="Continuous" aria-label="Developer agitation"></td>
+                  <td class="dl-col-optional"><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.dev.notes" placeholder="Tray, fresh, 1L" aria-label="Developer notes"></td>
                 </tr>
                 <tr id="dl-row-dev2" hidden>
                   <td class="dl-bath-label">Developer 2</td>
                   <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.dev2.chemical" list="dl-dev-chems" placeholder="e.g., Ansco 130" aria-label="Second developer chemical"></td>
-                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.dev2.dilution" placeholder="1+1" aria-label="Second developer dilution"></td>
+                  <td><div class="dl-num-compound"><span class="dl-num-prefix">1+</span><input type="text" class="dl-input dl-input-sm dl-mono" data-bind-dilution="chemistry.dev2.dilution" inputmode="decimal" placeholder="1" title="0 = Stock" aria-label="Second developer dilution parts water (0 for Stock)"></div></td>
                   <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.dev2.temp" data-temp-field="1" inputmode="decimal" placeholder="20" aria-label="Second developer temperature"></td>
-                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.dev2.time" placeholder="1:00" aria-label="Second developer time"></td>
-                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.dev2.agitation" list="dl-agitation" placeholder="Continuous" aria-label="Second developer agitation"></td>
-                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.dev2.notes" placeholder="Split-dev cue" aria-label="Second developer notes"></td>
+                  <td><div class="dl-time-compound"><input type="text" class="dl-input dl-input-sm dl-mono dl-time-min" data-bind-time="chemistry.dev2.time" data-time-part="min" inputmode="numeric" pattern="[0-9]*" placeholder="1" aria-label="Second developer minutes"><span class="dl-time-sep">m</span><input type="text" class="dl-input dl-input-sm dl-mono dl-time-sec" data-bind-time="chemistry.dev2.time" data-time-part="sec" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="00" aria-label="Second developer seconds"><span class="dl-time-sep">s</span></div></td>
+                  <td class="dl-col-optional"><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.dev2.agitation" list="dl-agitation" placeholder="Continuous" aria-label="Second developer agitation"></td>
+                  <td class="dl-col-optional"><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.dev2.notes" placeholder="Split-dev cue" aria-label="Second developer notes"></td>
                 </tr>
-                <tr>
+                <tr id="dl-row-stop" hidden>
                   <td class="dl-bath-label">Stop Bath</td>
                   <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.stop.chemical" list="dl-stop-chems" placeholder="e.g., Indicator Stop" aria-label="Stop bath chemical"></td>
-                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.stop.dilution" placeholder="1+19" aria-label="Stop bath dilution"></td>
+                  <td><div class="dl-num-compound"><span class="dl-num-prefix">1+</span><input type="text" class="dl-input dl-input-sm dl-mono" data-bind-dilution="chemistry.stop.dilution" inputmode="decimal" placeholder="19" title="0 = Stock" aria-label="Stop bath dilution parts water (0 for Stock)"></div></td>
                   <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.stop.temp" data-temp-field="1" inputmode="decimal" placeholder="20" aria-label="Stop bath temperature"></td>
-                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.stop.time" placeholder="0:30" aria-label="Stop bath time"></td>
-                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.stop.agitation" list="dl-agitation" placeholder="Continuous" aria-label="Stop bath agitation"></td>
-                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.stop.notes" placeholder="Tray" aria-label="Stop bath notes"></td>
+                  <td><div class="dl-time-compound"><input type="text" class="dl-input dl-input-sm dl-mono dl-time-min" data-bind-time="chemistry.stop.time" data-time-part="min" inputmode="numeric" pattern="[0-9]*" placeholder="0" aria-label="Stop bath minutes"><span class="dl-time-sep">m</span><input type="text" class="dl-input dl-input-sm dl-mono dl-time-sec" data-bind-time="chemistry.stop.time" data-time-part="sec" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="30" aria-label="Stop bath seconds"><span class="dl-time-sep">s</span></div></td>
+                  <td class="dl-col-optional"><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.stop.agitation" list="dl-agitation" placeholder="Continuous" aria-label="Stop bath agitation"></td>
+                  <td class="dl-col-optional"><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.stop.notes" placeholder="Tray" aria-label="Stop bath notes"></td>
                 </tr>
                 <tr>
                   <td class="dl-bath-label">Fixer <span class="dl-bath-tag" id="dl-fixer-tag" hidden>2-Bath</span></td>
                   <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.fixer.chemical" list="dl-fix-chems" placeholder="e.g., Ilford Rapid Fixer" aria-label="Fixer chemical"></td>
-                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.fixer.dilution" placeholder="1+4" aria-label="Fixer dilution"></td>
+                  <td><div class="dl-num-compound"><span class="dl-num-prefix">1+</span><input type="text" class="dl-input dl-input-sm dl-mono" data-bind-dilution="chemistry.fixer.dilution" inputmode="decimal" placeholder="4" title="0 = Stock" aria-label="Fixer dilution parts water (0 for Stock)"></div></td>
                   <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.fixer.temp" data-temp-field="1" inputmode="decimal" placeholder="20" aria-label="Fixer temperature"></td>
-                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.fixer.time" placeholder="2:00 + 2:00" aria-label="Fixer time"></td>
-                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.fixer.agitation" list="dl-agitation" placeholder="10s / 30s" aria-label="Fixer agitation"></td>
-                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.fixer.notes" placeholder="Sheet count / capacity" aria-label="Fixer notes"></td>
+                  <td><div class="dl-time-wrap"><div class="dl-time-compound"><input type="text" class="dl-input dl-input-sm dl-mono dl-time-min" data-bind-time="chemistry.fixer.time" data-time-part="min" inputmode="numeric" pattern="[0-9]*" placeholder="2" aria-label="Fixer minutes per bath"><span class="dl-time-sep">m</span><input type="text" class="dl-input dl-input-sm dl-mono dl-time-sec" data-bind-time="chemistry.fixer.time" data-time-part="sec" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="00" aria-label="Fixer seconds per bath"><span class="dl-time-sep">s</span></div><span class="dl-x2-badge" id="dl-fixer-x2" hidden title="2-bath fixer: repeat this time for each bath">&times;2</span></div></td>
+                  <td class="dl-col-optional"><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.fixer.agitation" list="dl-agitation" placeholder="10s / 30s" aria-label="Fixer agitation"></td>
+                  <td class="dl-col-optional"><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.fixer.notes" placeholder="Sheet count / capacity" aria-label="Fixer notes"></td>
                 </tr>
                 <tr id="dl-row-washaid" hidden>
                   <td class="dl-bath-label">Wash Aid</td>
                   <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.washAid.chemical" list="dl-washaid-chems" placeholder="e.g., Heico Perma Wash" aria-label="Wash aid chemical"></td>
-                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.washAid.dilution" placeholder="1+40" aria-label="Wash aid dilution"></td>
+                  <td><div class="dl-num-compound"><span class="dl-num-prefix">1+</span><input type="text" class="dl-input dl-input-sm dl-mono" data-bind-dilution="chemistry.washAid.dilution" inputmode="decimal" placeholder="40" title="0 = Stock" aria-label="Wash aid dilution parts water (0 for Stock)"></div></td>
                   <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.washAid.temp" data-temp-field="1" inputmode="decimal" placeholder="20" aria-label="Wash aid temperature"></td>
-                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.washAid.time" placeholder="2:00" aria-label="Wash aid time"></td>
-                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.washAid.agitation" list="dl-agitation" placeholder="Continuous" aria-label="Wash aid agitation"></td>
-                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.washAid.notes" placeholder="After brief rinse" aria-label="Wash aid notes"></td>
+                  <td><div class="dl-time-compound"><input type="text" class="dl-input dl-input-sm dl-mono dl-time-min" data-bind-time="chemistry.washAid.time" data-time-part="min" inputmode="numeric" pattern="[0-9]*" placeholder="2" aria-label="Wash aid minutes"><span class="dl-time-sep">m</span><input type="text" class="dl-input dl-input-sm dl-mono dl-time-sec" data-bind-time="chemistry.washAid.time" data-time-part="sec" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="00" aria-label="Wash aid seconds"><span class="dl-time-sep">s</span></div></td>
+                  <td class="dl-col-optional"><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.washAid.agitation" list="dl-agitation" placeholder="Continuous" aria-label="Wash aid agitation"></td>
+                  <td class="dl-col-optional"><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.washAid.notes" placeholder="After brief rinse" aria-label="Wash aid notes"></td>
                 </tr>
                 <tr>
                   <td class="dl-bath-label">Wash</td>
                   <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.wash.chemical" list="dl-wash-methods" placeholder="e.g., Archival slot washer" aria-label="Wash method"></td>
-                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.wash.dilution" placeholder="Flow / &mdash;" aria-label="Wash flow rate"></td>
+                  <td class="dl-na-cell"><span class="dl-na-dash" aria-label="Not applicable">&mdash;</span></td>
                   <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.wash.temp" data-temp-field="1" inputmode="decimal" placeholder="20" aria-label="Wash temperature"></td>
-                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.wash.time" placeholder="45:00" aria-label="Wash time"></td>
-                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.wash.agitation" list="dl-agitation" placeholder="Flowing" aria-label="Wash agitation or flow"></td>
-                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.wash.notes" placeholder="Residual hypo test" aria-label="Wash notes"></td>
+                  <td><div class="dl-time-compound"><input type="text" class="dl-input dl-input-sm dl-mono dl-time-min" data-bind-time="chemistry.wash.time" data-time-part="min" inputmode="numeric" pattern="[0-9]*" placeholder="45" aria-label="Wash minutes"><span class="dl-time-sep">m</span><input type="text" class="dl-input dl-input-sm dl-mono dl-time-sec" data-bind-time="chemistry.wash.time" data-time-part="sec" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="00" aria-label="Wash seconds"><span class="dl-time-sep">s</span></div></td>
+                  <td class="dl-col-optional"><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.wash.agitation" list="dl-agitation" placeholder="Flowing" aria-label="Wash agitation or flow"></td>
+                  <td class="dl-col-optional"><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.wash.notes" placeholder="Residual hypo test" aria-label="Wash notes"></td>
                 </tr>
                 <tr id="dl-row-toner" hidden>
                   <td class="dl-bath-label">Toning</td>
                   <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.toner.chemical" list="dl-toners" placeholder="e.g., Kodak KRST Selenium" aria-label="Toner chemical"></td>
-                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.toner.dilution" placeholder="1+19" aria-label="Toner dilution"></td>
+                  <td><div class="dl-num-compound"><span class="dl-num-prefix">1+</span><input type="text" class="dl-input dl-input-sm dl-mono" data-bind-dilution="chemistry.toner.dilution" inputmode="decimal" placeholder="19" title="0 = Stock" aria-label="Toner dilution parts water (0 for Stock)"></div></td>
                   <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.toner.temp" data-temp-field="1" inputmode="decimal" placeholder="20" aria-label="Toner temperature"></td>
-                  <td><input type="text" class="dl-input dl-input-sm dl-mono" data-bind="chemistry.toner.time" placeholder="3:30" aria-label="Toner time"></td>
-                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.toner.agitation" list="dl-agitation" placeholder="Continuous" aria-label="Toner agitation"></td>
-                  <td><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.toner.notes" placeholder="Visual cue / shadow shift" aria-label="Toner notes"></td>
+                  <td><div class="dl-time-compound"><input type="text" class="dl-input dl-input-sm dl-mono dl-time-min" data-bind-time="chemistry.toner.time" data-time-part="min" inputmode="numeric" pattern="[0-9]*" placeholder="3" aria-label="Toner minutes"><span class="dl-time-sep">m</span><input type="text" class="dl-input dl-input-sm dl-mono dl-time-sec" data-bind-time="chemistry.toner.time" data-time-part="sec" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="30" aria-label="Toner seconds"><span class="dl-time-sep">s</span></div></td>
+                  <td class="dl-col-optional"><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.toner.agitation" list="dl-agitation" placeholder="Continuous" aria-label="Toner agitation"></td>
+                  <td class="dl-col-optional"><input type="text" class="dl-input dl-input-sm" data-bind="chemistry.toner.notes" placeholder="Visual cue / shadow shift" aria-label="Toner notes"></td>
                 </tr>
               </tbody>
             </table>
@@ -583,17 +611,22 @@
           </div>
           <div class="dl-fields dl-cols-2">
             <div class="dl-field dl-col-span-2">
-              <label for="dl-drying">Drying &amp; Flattening Method</label>
-              <input type="text" id="dl-drying" class="dl-input" data-bind="finishing.dryingMethod" list="dl-drying-methods" placeholder="e.g., Fiberglass screens, then dry-mount press 85&deg;C / 60s between rag board">
-            </div>
-            <div class="dl-field">
-              <label for="dl-eval">Tonal Evaluation (Highlights / Midtones / Shadows)</label>
-              <textarea id="dl-eval" class="dl-textarea" rows="3" data-bind="finishing.evaluation" placeholder="Highlight separation, shadow depth, spotting notes, tone shift after toning&hellip;"></textarea>
-            </div>
-            <div class="dl-field">
               <label for="dl-next-notes">Adjustments for Next Session</label>
               <textarea id="dl-next-notes" class="dl-textarea" rows="3" data-bind="finishing.nextNotes" placeholder="e.g., Try +1/4 stop hard filter on shadows; reduce sky burn by 2s&hellip;"></textarea>
             </div>
+            <details class="dl-optional dl-col-span-2" data-opt-group="finishing">
+              <summary>Drying &amp; Tonal Evaluation <span class="dl-opt-count" hidden></span></summary>
+              <div class="dl-optional-body dl-fields dl-cols-2">
+                <div class="dl-field dl-col-span-2">
+                  <label for="dl-drying">Drying &amp; Flattening Method</label>
+                  <input type="text" id="dl-drying" class="dl-input" data-bind="finishing.dryingMethod" list="dl-drying-methods" placeholder="e.g., Fiberglass screens, then dry-mount press 85&deg;C / 60s between rag board">
+                </div>
+                <div class="dl-field dl-col-span-2">
+                  <label for="dl-eval">Tonal Evaluation (Highlights / Midtones / Shadows)</label>
+                  <textarea id="dl-eval" class="dl-textarea" rows="3" data-bind="finishing.evaluation" placeholder="Highlight separation, shadow depth, spotting notes, tone shift after toning&hellip;"></textarea>
+                </div>
+              </div>
+            </details>
           </div>
         </section>
       </div>

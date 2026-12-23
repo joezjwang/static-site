@@ -222,8 +222,8 @@ body:has(.md-page) #nav-section .logo.logo-hidden {
 /* Main Two-Column Workspace */
 .md-workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 332px;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) 348px;
+  gap: 24px;
   align-items: start;
 }
 
@@ -412,7 +412,7 @@ body:has(.md-page) #nav-section .logo.logo-hidden {
   min-height: 0;
 }
 
-.md-page.is-expanded-preview .md-mobile-tabs {
+.md-page.is-expanded-preview .md-mobile-jump-wrap {
   display: none;
 }
 
@@ -951,12 +951,45 @@ body.md-modal-open #page-content {
   color: #555555;
 }
 
-/* Right Controls Column */
+/* Right Controls Column (Visually separated from Preview) */
 .md-controls-col {
   display: flex;
   flex-direction: column;
   gap: 14px;
   min-width: 0;
+  padding-left: 20px;
+  border-left: 1px solid #e4e4e0;
+}
+
+.md-controls-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+  padding-bottom: 6px;
+  border-bottom: 1.5px solid #222222;
+}
+
+.md-controls-kicker {
+  font-family: 'Raleway', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.75px;
+  text-transform: uppercase;
+  color: #222222;
+}
+
+.md-controls-sub {
+  font-family: 'Merriweather', Georgia, serif;
+  font-size: 10.5px;
+  color: #666666;
+}
+
+.md-sec-num {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #295fbd;
+  margin-right: 4px;
 }
 
 .md-card {
@@ -1271,8 +1304,8 @@ body.md-modal-open #page-content {
   background: linear-gradient(135deg, #ffffff 45%, #c2362a 46%, #c2362a 54%, #ffffff 55%);
 }
 
-/* Mobile tabs hidden on desktop */
-.md-mobile-tabs {
+/* Mobile jump strip hidden on desktop */
+.md-mobile-jump-wrap {
   display: none;
 }
 
@@ -1499,6 +1532,15 @@ body.md-modal-open #page-content {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
+    padding-left: 0;
+    border-left: 0;
+    margin-top: 8px;
+    padding-top: 16px;
+    border-top: 2px solid #e2e2dd;
+  }
+
+  .md-controls-header {
+    grid-column: 1 / -1;
   }
 
   .md-controls-col .md-card:last-child {
@@ -1559,16 +1601,26 @@ body.md-modal-open #page-content {
     min-width: 0;
   }
 
-  /* Flatten columns so .md-stage-sticky pins across ALL active panels */
+  /* Keep .md-stage-col flattened so .md-stage-sticky pins across the entire scrollable .md-controls-col */
   .md-workspace {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
   }
 
-  .md-stage-col,
-  .md-controls-col {
+  .md-stage-col {
     display: contents;
+  }
+
+  .md-controls-col {
+    order: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-left: 0;
+    border-left: 0;
+    margin-top: 6px;
+    padding-top: 4px;
   }
 
   .md-stage-sticky {
@@ -1577,8 +1629,9 @@ body.md-modal-open #page-content {
     top: 0;
     z-index: 25;
     background-color: #ffffff;
-    padding: 4px 0 6px 0;
-    border-bottom: 1px solid #e6e6e3;
+    padding: 4px 0 8px 0;
+    border-bottom: 1px solid #dcdcd8;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
   }
 
   .md-view-switcher {
@@ -1659,45 +1712,62 @@ body.md-modal-open #page-content {
     font-size: 9.5px;
   }
 
-  /* 3-Tab Switcher lives inside sticky wrapper so it is NEVER occluded */
-  .md-mobile-tabs {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 5px;
-    margin-top: 6px;
+  /* Numbered pill jump strip matching Darkroom Print Log */
+  .md-mobile-jump-wrap {
+    display: block;
+    margin-top: 8px;
+    padding-top: 7px;
+    border-top: 1px solid #e4e4e0;
   }
 
-  .md-mobile-tab {
-    appearance: none;
-    border: 1px solid #d5d5d2;
+  .md-mobile-jump-kicker {
+    display: block;
+    margin-bottom: 5px;
+    font-family: 'Raleway', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.55px;
+    text-transform: uppercase;
+    color: #666666;
+  }
+
+  .md-mobile-jump {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .md-mobile-jump a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 34px;
+    padding: 4px 6px;
+    border: 1px solid #d4d4d0;
+    border-radius: 999px;
     background-color: #f8f8f6;
-    color: #444444;
+    color: #333333;
     font-family: 'Raleway', 'Helvetica Neue', Helvetica, Arial, sans-serif;
     font-size: 11px;
     font-weight: 600;
-    letter-spacing: 0.45px;
-    text-transform: uppercase;
-    min-height: 36px;
-    border-radius: 2px;
-    cursor: pointer;
+    letter-spacing: 0.25px;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
   }
 
-  .md-mobile-tab.is-active {
-    background-color: #295fbd;
+  .md-mobile-jump a:hover,
+  .md-mobile-jump a:focus,
+  .md-mobile-jump a.is-active {
     border-color: #295fbd;
-    color: #ffffff;
+    background-color: #eef4fc;
+    color: #295fbd;
+    text-decoration: none;
   }
 
-  .md-page [data-mobile-panel] {
-    display: none;
-    order: 2;
-    margin-top: 0;
-  }
-
-  .md-page[data-mobile-tab="print"] [data-mobile-panel="print"],
-  .md-page[data-mobile-tab="frame"] [data-mobile-panel="frame"],
-  .md-page[data-mobile-tab="style"] [data-mobile-panel="style"] {
-    display: block;
+  .md-card[id] {
+    scroll-margin-top: 340px;
   }
 
   .md-preset-btn {

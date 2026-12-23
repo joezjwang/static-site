@@ -115,7 +115,7 @@
     if (e.model || e.lens || e.height || e.carrier || e.imageLength || e.imageHeight) return true;
     if (pa.name || pa.surface || pa.batch || pa.baseTime || pa.splitSoftTime || pa.splitHardTime || pa.preFlashEnabled) return true;
     if (ex.steps && ex.steps.length > 0) return true;
-    if (c.dev2Enabled || c.fixerTwoBath || c.washAidEnabled || c.toningEnabled) return true;
+    if (c.stopEnabled || c.dev2Enabled || c.fixerTwoBath || c.washAidEnabled || c.toningEnabled) return true;
     var bKeys = ['dev', 'dev2', 'stop', 'fixer', 'washAid', 'wash', 'toner'];
     for (var i = 0; i < bKeys.length; i++) {
       var b = c[bKeys[i]];
@@ -382,23 +382,99 @@
     }
   }
 
+  var STOP_CHIPS = ['1/6', '1/4', '1/3', '1/2', '2/3', '1'];
+
+  function parseStepAmountMagnitude(amountStr, isStop) {
+    if (amountStr === null || amountStr === undefined) return '';
+    var s = String(amountStr).trim().replace(/^[\+\-\u2212]\s*/, '');
+    if (!isStop) {
+      s = s.replace(/\s*(?:sec(?:onds?)?|s)$/i, '');
+    }
+    return s.trim();
+  }
+
+  function formatStepAmountFromMagnitude(action, magStr, isStop) {
+    var clean = parseStepAmountMagnitude(magStr, isStop);
+    if (!clean) return '';
+    var sign = action === 'Dodge' ? '-' : '+';
+    if (isStop) return sign + clean;
+    return sign + clean + 's';
+  }
+
+  function syncRowStopChips(tr, mag) {
+    if (!tr) return;
+    var chips = tr.querySelectorAll('[data-step-stop]');
+    for (var i = 0; i < chips.length; i++) {
+      setClass(chips[i], 'is-active', mag !== '' && chips[i].getAttribute('data-step-stop') === mag);
+    }
+  }
+
   function updateStepRowInPlace(tr, idx, step) {
     if (!tr || !step) return;
+    var isDodge = step.action === 'Dodge';
     var badge = tr.querySelector('.dl-step-badge');
     if (badge) {
-      var isDodge = step.action === 'Dodge';
       badge.textContent = (isDodge ? '-' : '+') + (idx + 1);
       setClass(badge, 'is-dodge', isDodge);
       setClass(badge, 'is-burn', !isDodge);
     }
-    var amtInput = tr.querySelector('[data-step-field="amount"]');
-    if (amtInput) {
-      var isStop = state.units.timing === 'stop';
-      amtInput.placeholder = isStop
-        ? (step.action === 'Dodge' ? '-1/3' : '+1/2')
-        : (step.action === 'Dodge' ? '-3.0s' : '+6.0s');
+    var signBtn = tr.querySelector('[data-step-sign]');
+    if (signBtn) {
+      signBtn.innerHTML = isDodge ? '&minus;' : '+';
+      setClass(signBtn, 'is-dodge', isDodge);
+      setClass(signBtn, 'is-burn', !isDodge);
+      signBtn.setAttribute('aria-label', isDodge ? 'Dodge (minus) — click to switch to Burn' : 'Burn (plus) — click to switch to Dodge');
     }
+    var actionSel = tr.querySelector('[data-step-field="action"]');
+    if (actionSel && actionSel.value !== step.action) {
+      actionSel.value = step.action;
+    }
+    var amtInput = tr.querySelector('[data-step-mag]');
+    var isStop = state.units.timing === 'stop';
+    if (amtInput) {
+      amtInput.placeholder = isStop
+        ? (isDodge ? '1/3' : '1/2')
+        : (isDodge ? '3.0' : '6.0');
+    }
+    syncRowStopChips(tr, parseStepAmountMagnitude(step.amount, isStop));
     updateStepCalcBadges();
+  }
+
+  function updateOptionalGroupBadges() {
+    var groups = document.querySelectorAll('details.dl-optional[data-opt-group]');
+    for (var i = 0; i < groups.length; i++) {
+      var g = groups[i];
+      var key = g.getAttribute('data-opt-group');
+      var count = 0;
+      if (key === 'id') {
+        if (String(state.print.edition || '').trim()) count++;
+        if (String(state.print.filmStock || '').trim()) count++;
+        if (String(state.print.filmFormat || '').trim()) count++;
+        if (String(state.print.filmDev || '').trim()) count++;
+      } else if (key === 'enlarger') {
+        if (String(state.enlarger.model || '').trim()) count++;
+        if (String(state.enlarger.lens || '').trim()) count++;
+        if (String(state.enlarger.carrier || '').trim()) count++;
+        if (String(state.enlarger.imageLength || '').trim()) count++;
+        if (String(state.enlarger.imageHeight || '').trim()) count++;
+        if (String(state.enlarger.marginTop || '').trim()
+          || String(state.enlarger.marginBottom || '').trim()
+          || String(state.enlarger.marginLeft || '').trim()
+          || String(state.enlarger.marginRight || '').trim()) count++;
+      } else if (key === 'paper') {
+        if (String(state.paper.surface || '').trim()) count++;
+        if (String(state.paper.batch || '').trim()) count++;
+        if (state.paper.preFlashEnabled) count++;
+      } else if (key === 'finishing') {
+        if (String(state.finishing.dryingMethod || '').trim()) count++;
+        if (String(state.finishing.evaluation || '').trim()) count++;
+      }
+      var badge = g.querySelector('.dl-opt-count');
+      if (badge) {
+        badge.textContent = count > 0 ? '(' + count + ' filled)' : '';
+        badge.hidden = count === 0;
+      }
+    }
   }
 
   /* Update conditional panels, units, segmented buttons & chips */
@@ -416,6 +492,9 @@
     var pfFields = $('dl-preflash-fields');
     if (pfFields) pfFields.hidden = !state.paper.preFlashEnabled;
 
+    var stopRow = $('dl-row-stop');
+    if (stopRow) stopRow.hidden = !state.chemistry.stopEnabled;
+
     var dev2Row = $('dl-row-dev2');
     if (dev2Row) dev2Row.hidden = !state.chemistry.dev2Enabled;
 
@@ -427,6 +506,9 @@
 
     var fixerTag = $('dl-fixer-tag');
     if (fixerTag) fixerTag.hidden = !state.chemistry.fixerTwoBath;
+
+    var fixerX2 = $('dl-fixer-x2');
+    if (fixerX2) fixerX2.hidden = !state.chemistry.fixerTwoBath;
 
     /* Unit labels */
     var tempLabels = document.querySelectorAll('.dl-temp-unit');
@@ -485,6 +567,7 @@
 
     syncChips();
     updateStepCalcBadges();
+    updateOptionalGroupBadges();
     updateActivePrintIndicator();
   }
 
@@ -603,7 +686,9 @@
 
     for (var i = 0; i < steps.length; i++) {
       var st = steps[i];
-      var prefix = st.action === 'Dodge' ? '-' : '+';
+      var isDodge = st.action === 'Dodge';
+      var prefix = isDodge ? '-' : '+';
+      var mag = parseStepAmountMagnitude(st.amount, isStop);
       var calcTxt = formatStepCalc(st);
       var passVal = st.pass === 'soft' || st.pass === 'hard' ? st.pass : 'base';
       var passSelect = isSplit
@@ -614,15 +699,32 @@
           + '</select>'
         : '';
 
+      var stopChipsHtml = '';
+      if (isStop) {
+        stopChipsHtml = '<div class="dl-stop-chips" aria-label="Quick f-stop increments">';
+        for (var sc = 0; sc < STOP_CHIPS.length; sc++) {
+          var sv = STOP_CHIPS[sc];
+          stopChipsHtml += '<button type="button" class="dl-stop-chip' + (mag === sv ? ' is-active' : '') + '" data-step-stop="' + sv + '">' + sv + '</button>';
+        }
+        stopChipsHtml += '</div>';
+      }
+
+      var amountWidget = '<div class="dl-amount-compound">'
+        + '<button type="button" class="dl-sign-btn ' + (isDodge ? 'is-dodge' : 'is-burn') + '" data-step-sign="1" title="Toggle Burn (+) / Dodge (\u2212)" aria-label="' + (isDodge ? 'Dodge (minus) \u2014 click to switch to Burn' : 'Burn (plus) \u2014 click to switch to Dodge') + '">' + (isDodge ? '&minus;' : '+') + '</button>'
+        + '<input type="text" class="dl-input dl-input-sm dl-mono" data-step-mag="1" inputmode="decimal" value="' + escapeHtml(mag) + '" placeholder="' + (isStop ? (isDodge ? '1/3' : '1/2') : (isDodge ? '3.0' : '6.0')) + '" aria-label="Step ' + (i + 1) + ' amount">'
+        + (isStop ? '' : '<span class="dl-unit-affix">s</span>')
+        + '</div>'
+        + stopChipsHtml;
+
       html += '<tr data-step-idx="' + i + '">'
-        + '<td class="dl-step-badge-cell"><span class="dl-step-badge ' + (st.action === 'Dodge' ? 'is-dodge' : 'is-burn') + '">' + prefix + (i + 1) + '</span></td>'
+        + '<td class="dl-step-badge-cell"><span class="dl-step-badge ' + (isDodge ? 'is-dodge' : 'is-burn') + '">' + prefix + (i + 1) + '</span></td>'
         + '<td><select class="dl-select dl-select-sm" data-step-field="action" aria-label="Step ' + (i + 1) + ' action">'
-        + '<option value="Burn"' + (st.action === 'Burn' ? ' selected' : '') + '>Burn (+)</option>'
-        + '<option value="Dodge"' + (st.action === 'Dodge' ? ' selected' : '') + '>Dodge (&minus;)</option>'
+        + '<option value="Burn"' + (!isDodge ? ' selected' : '') + '>Burn (+)</option>'
+        + '<option value="Dodge"' + (isDodge ? ' selected' : '') + '>Dodge (&minus;)</option>'
         + '</select></td>'
         + '<td><input type="text" class="dl-input dl-input-sm" data-step-field="area" value="' + escapeHtml(st.area) + '" placeholder="e.g., Upper sky" aria-label="Step ' + (i + 1) + ' area"></td>'
         + '<td><div class="dl-amount-cell">'
-        + '<input type="text" class="dl-input dl-input-sm dl-mono" data-step-field="amount" value="' + escapeHtml(st.amount) + '" placeholder="' + (isStop ? (st.action === 'Dodge' ? '-1/3' : '+1/2') : (st.action === 'Dodge' ? '-3.0s' : '+6.0s')) + '" aria-label="Step ' + (i + 1) + ' amount">'
+        + amountWidget
         + passSelect
         + '<span class="dl-calc-chip" data-step-calc="' + i + '"' + (calcTxt ? '' : ' hidden') + '>' + (calcTxt ? '\u2248 ' + escapeHtml(calcTxt) : '') + '</span>'
         + '</div></td>'
@@ -637,6 +739,25 @@
     tbody.innerHTML = html;
   }
 
+  function syncCompoundInputs() {
+    var dils = document.querySelectorAll('[data-bind-dilution]');
+    for (var i = 0; i < dils.length; i++) {
+      var dVal = getPath(state, dils[i].getAttribute('data-bind-dilution'));
+      dils[i].value = S.parseDilutionNumber(dVal);
+    }
+    var times = document.querySelectorAll('[data-bind-time]');
+    for (var j = 0; j < times.length; j++) {
+      var tVal = getPath(state, times[j].getAttribute('data-bind-time'));
+      var parts = S.parseBathTimeParts(tVal);
+      times[j].value = times[j].getAttribute('data-time-part') === 'sec' ? parts.sec : parts.min;
+    }
+    var fstops = document.querySelectorAll('[data-bind-fstop]');
+    for (var k = 0; k < fstops.length; k++) {
+      var fVal = getPath(state, fstops[k].getAttribute('data-bind-fstop'));
+      fstops[k].value = S.parseFStopNumber(fVal);
+    }
+  }
+
   function syncFormFromState() {
     var bound = document.querySelectorAll('[data-bind]');
     for (var i = 0; i < bound.length; i++) {
@@ -649,6 +770,7 @@
       var bel = bools[j];
       bel.checked = Boolean(getPath(state, bel.getAttribute('data-bind-bool')));
     }
+    syncCompoundInputs();
     renderDbRows();
     syncVisibilityAndUnits();
     syncMarginsStatusFromState();
@@ -958,8 +1080,10 @@
     if (st.chemistry.dev2Enabled || blank) {
       baths.push({ label: 'Developer 2', b: st.chemistry.dev2 });
     }
-    baths.push({ label: 'Stop Bath', b: st.chemistry.stop });
-    baths.push({ label: st.chemistry.fixerTwoBath && !blank ? 'Fixer (2-Bath)' : 'Fixer', b: st.chemistry.fixer });
+    if (st.chemistry.stopEnabled || blank) {
+      baths.push({ label: 'Stop Bath', b: st.chemistry.stop });
+    }
+    baths.push({ label: st.chemistry.fixerTwoBath && !blank ? 'Fixer (2-Bath)' : 'Fixer', b: st.chemistry.fixer, isFixer: true });
     if (st.chemistry.washAidEnabled || blank) {
       baths.push({ label: 'Wash Aid', b: st.chemistry.washAid });
     }
@@ -977,12 +1101,16 @@
           + '<td class="dl-sh-bath-name">' + escapeHtml(entry.label) + '</td>'
           + '<td></td><td></td><td></td><td></td><td></td><td></td></tr>';
       } else {
+        var timeDisplay = b.time || '\u2014';
+        if (entry.isFixer && st.chemistry.fixerTwoBath && b.time && b.time.indexOf('+') === -1) {
+          timeDisplay = b.time + ' + ' + b.time;
+        }
         bathRows += '<tr>'
           + '<td class="dl-sh-bath-name">' + escapeHtml(entry.label) + '</td>'
           + '<td>' + escapeHtml(b.chemical || '\u2014') + '</td>'
           + '<td class="dl-mono">' + escapeHtml(b.dilution || '\u2014') + '</td>'
           + '<td class="dl-mono">' + escapeHtml(fmtTempVal(b.temp, tUnit)) + '</td>'
-          + '<td class="dl-mono">' + escapeHtml(b.time || '\u2014') + '</td>'
+          + '<td class="dl-mono">' + escapeHtml(timeDisplay) + '</td>'
           + '<td>' + escapeHtml(b.agitation || '\u2014') + '</td>'
           + '<td>' + escapeHtml(b.notes || '') + '</td>'
           + '</tr>';
@@ -1350,8 +1478,50 @@
           }
           syncChips();
           updateStepCalcBadges();
+          updateOptionalGroupBadges();
           maybeRenderPreview();
           scheduleSave();
+          return;
+        }
+        var bindDil = t.getAttribute('data-bind-dilution');
+        if (bindDil) {
+          setPath(state, bindDil, S.formatDilutionFromNumber(t.value));
+          maybeRenderPreview();
+          scheduleSave();
+          return;
+        }
+        var bindTime = t.getAttribute('data-bind-time');
+        if (bindTime) {
+          var tc = t.closest('.dl-time-compound');
+          var minEl = tc ? tc.querySelector('[data-time-part="min"]') : null;
+          var secEl = tc ? tc.querySelector('[data-time-part="sec"]') : null;
+          setPath(state, bindTime, S.formatBathTimeParts(minEl ? minEl.value : '', secEl ? secEl.value : ''));
+          maybeRenderPreview();
+          scheduleSave();
+          return;
+        }
+        var bindFstop = t.getAttribute('data-bind-fstop');
+        if (bindFstop) {
+          setPath(state, bindFstop, S.formatFStopNumber(t.value));
+          syncChips();
+          maybeRenderPreview();
+          scheduleSave();
+          return;
+        }
+        if (t.hasAttribute('data-step-mag')) {
+          var trMag = t.closest('tr[data-step-idx]');
+          if (trMag) {
+            var idxMag = parseInt(trMag.getAttribute('data-step-idx'), 10);
+            var stepMag = state.exposure.steps[idxMag];
+            if (stepMag) {
+              var isStopMode = state.units.timing === 'stop';
+              stepMag.amount = formatStepAmountFromMagnitude(stepMag.action, t.value, isStopMode);
+              syncRowStopChips(trMag, parseStepAmountMagnitude(stepMag.amount, isStopMode));
+              updateStepCalcBadges();
+              maybeRenderPreview();
+              scheduleSave();
+            }
+          }
           return;
         }
         var stepField = t.getAttribute('data-step-field');
@@ -1393,9 +1563,14 @@
           var tr = t.closest('tr[data-step-idx]');
           if (tr) {
             var idx = parseInt(tr.getAttribute('data-step-idx'), 10);
-            if (state.exposure.steps[idx]) {
-              state.exposure.steps[idx][stepField] = t.value;
-              updateStepRowInPlace(tr, idx, state.exposure.steps[idx]);
+            var curStep = state.exposure.steps[idx];
+            if (curStep) {
+              curStep[stepField] = t.value;
+              if (stepField === 'action' && String(curStep.amount || '').trim()) {
+                var isStopAct = state.units.timing === 'stop';
+                curStep.amount = formatStepAmountFromMagnitude(curStep.action, parseStepAmountMagnitude(curStep.amount, isStopAct), isStopAct);
+              }
+              updateStepRowInPlace(tr, idx, curStep);
               maybeRenderPreview();
               scheduleSave();
             }
@@ -1445,9 +1620,12 @@
         var wrap = target.closest('[data-chip-target]');
         if (wrap) {
           var path = wrap.getAttribute('data-chip-target');
-          setPath(state, path, target.getAttribute('data-chip-value'));
+          var chipVal = target.getAttribute('data-chip-value');
+          setPath(state, path, chipVal);
           var inputEl = document.querySelector('[data-bind="' + path + '"]');
-          if (inputEl) inputEl.value = target.getAttribute('data-chip-value');
+          if (inputEl) inputEl.value = chipVal;
+          var fstopEl = document.querySelector('[data-bind-fstop="' + path + '"]');
+          if (fstopEl) fstopEl.value = S.parseFStopNumber(chipVal);
           if (path === 'enlarger.paperSize') {
             if (!marginsCustom) {
               recalculateCenteredMargins(true);
@@ -1458,6 +1636,46 @@
           syncChips();
           maybeRenderPreview();
           scheduleSave();
+        }
+        return;
+      }
+
+      /* Dodge/Burn sign toggle button */
+      if (target.hasAttribute('data-step-sign')) {
+        var trSign = target.closest('tr[data-step-idx]');
+        if (trSign) {
+          var idxSign = parseInt(trSign.getAttribute('data-step-idx'), 10);
+          var stSign = state.exposure.steps[idxSign];
+          if (stSign) {
+            var isStopSign = state.units.timing === 'stop';
+            stSign.action = stSign.action === 'Dodge' ? 'Burn' : 'Dodge';
+            if (String(stSign.amount || '').trim()) {
+              stSign.amount = formatStepAmountFromMagnitude(stSign.action, parseStepAmountMagnitude(stSign.amount, isStopSign), isStopSign);
+            }
+            updateStepRowInPlace(trSign, idxSign, stSign);
+            maybeRenderPreview();
+            scheduleSave();
+          }
+        }
+        return;
+      }
+
+      /* Dodge/Burn f-stop fraction chips */
+      if (target.hasAttribute('data-step-stop')) {
+        var trStop = target.closest('tr[data-step-idx]');
+        if (trStop) {
+          var idxStop = parseInt(trStop.getAttribute('data-step-idx'), 10);
+          var stStop = state.exposure.steps[idxStop];
+          if (stStop) {
+            var stopVal = target.getAttribute('data-step-stop');
+            stStop.amount = formatStepAmountFromMagnitude(stStop.action, stopVal, true);
+            var magInput = trStop.querySelector('[data-step-mag]');
+            if (magInput) magInput.value = stopVal;
+            syncRowStopChips(trStop, stopVal);
+            updateStepCalcBadges();
+            maybeRenderPreview();
+            scheduleSave();
+          }
         }
         return;
       }
@@ -1620,6 +1838,14 @@
         }
       }
     });
+
+    /* Chemistry optional columns toggle (UI-only) */
+    var chemDetailsToggle = $('dl-toggle-chem-details');
+    if (chemDetailsToggle) {
+      chemDetailsToggle.addEventListener('change', function () {
+        setClass($('dl-chem-table'), 'is-detailed', Boolean(chemDetailsToggle.checked));
+      });
+    }
 
     /* Top bar & utility buttons */
     $('dl-btn-recenter').addEventListener('click', function () {

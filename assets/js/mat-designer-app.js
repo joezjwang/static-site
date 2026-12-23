@@ -826,18 +826,47 @@
       if (e.target === $('md-cal-modal')) setCalModalOpen(false);
     });
 
-    // Mobile control tabs
-    appEl.querySelectorAll('[data-mobile-target]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var target = btn.getAttribute('data-mobile-target');
-        appEl.setAttribute('data-mobile-tab', target);
-        appEl.querySelectorAll('[data-mobile-target]').forEach(function (b) {
-          var active = b === btn;
-          b.classList.toggle('is-active', active);
-          b.setAttribute('aria-selected', active ? 'true' : 'false');
-        });
+    // Mobile jump-scroll links + scroll-spy (keeps sticky preview & pill bar aligned)
+    var jumpLinks = Array.prototype.slice.call(appEl.querySelectorAll('.md-mobile-jump a[data-jump-target]'));
+    var stickyStage = appEl.querySelector('.md-stage-sticky');
+
+    function setActiveJumpLink(id) {
+      jumpLinks.forEach(function (link) {
+        link.classList.toggle('is-active', link.getAttribute('data-jump-target') === id);
+      });
+    }
+
+    jumpLinks.forEach(function (link) {
+      link.addEventListener('click', function (e) {
+        var targetId = link.getAttribute('data-jump-target');
+        var targetEl = $(targetId);
+        if (!targetEl) return;
+        e.preventDefault();
+        var stickyH = (stickyStage && window.innerWidth <= 800) ? stickyStage.getBoundingClientRect().height : 0;
+        var destY = Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - stickyH - 10);
+        setActiveJumpLink(targetId);
+        window.scrollTo({ top: destY, behavior: 'smooth' });
       });
     });
+
+    var spyRaf = null;
+    window.addEventListener('scroll', function () {
+      if (window.innerWidth > 800 || spyRaf != null || !jumpLinks.length) return;
+      spyRaf = window.requestAnimationFrame(function () {
+        spyRaf = null;
+        var stickyH = stickyStage ? stickyStage.getBoundingClientRect().height : 0;
+        var threshold = stickyH + 24;
+        var currentId = jumpLinks[0].getAttribute('data-jump-target');
+        jumpLinks.forEach(function (link) {
+          var id = link.getAttribute('data-jump-target');
+          var el = $(id);
+          if (el && el.getBoundingClientRect().top <= threshold) {
+            currentId = id;
+          }
+        });
+        setActiveJumpLink(currentId);
+      });
+    }, { passive: true });
 
     // Title
     $('md-title-input').addEventListener('input', function (e) {

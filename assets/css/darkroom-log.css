@@ -605,6 +605,10 @@ body:has(.dl-page) #nav-section .logo.logo-hidden {
   grid-column: span 2;
 }
 
+.dl-col-span-3 {
+  grid-column: span 3;
+}
+
 .dl-col-span-4 {
   grid-column: span 4;
 }
@@ -815,6 +819,300 @@ body:has(.dl-page) #nav-section .logo.logo-hidden {
   color: #ffffff;
 }
 
+/* Collapsible Optional Fields */
+.dl-optional {
+  border: 1px solid #e2e2de;
+  border-radius: 2px;
+  background-color: #ffffff;
+  margin-top: 2px;
+}
+
+.dl-optional > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 11px;
+  font-family: 'Raleway', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.45px;
+  text-transform: uppercase;
+  color: #444444;
+  cursor: pointer;
+  user-select: none;
+}
+
+.dl-optional > summary::-webkit-details-marker {
+  display: none;
+}
+
+.dl-optional > summary::before {
+  content: '+';
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid #cfcfcb;
+  border-radius: 2px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1;
+  color: #595959;
+  flex: 0 0 16px;
+}
+
+.dl-optional[open] > summary::before {
+  content: '\2212';
+  border-color: #295fbd;
+  color: #295fbd;
+}
+
+.dl-optional[open] > summary {
+  border-bottom: 1px solid #ecece8;
+}
+
+.dl-optional > summary:hover {
+  color: #295fbd;
+}
+
+.dl-opt-count {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #295fbd;
+}
+
+.dl-opt-count[hidden] {
+  display: none;
+}
+
+.dl-optional-body {
+  padding: 11px 12px;
+}
+
+/* Compound Numeric Inputs (f/, 1+, mm:ss, D&B +/-) */
+.dl-num-compound {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  border: 1px solid #d2d2ce;
+  border-radius: 2px;
+  background-color: #ffffff;
+  overflow: hidden;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.dl-num-compound:focus-within,
+.dl-time-compound:focus-within,
+.dl-amount-compound:focus-within {
+  border-color: #295fbd;
+  box-shadow: 0 0 0 2px rgba(41, 95, 189, 0.16);
+}
+
+.dl-fstop-compound {
+  max-width: 160px;
+}
+
+.dl-num-prefix,
+.dl-unit-affix {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 7px;
+  background-color: #f3f3f0;
+  color: #555555;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.dl-num-prefix {
+  border-right: 1px solid #e0e0dc;
+}
+
+.dl-unit-affix {
+  border-left: 1px solid #e0e0dc;
+}
+
+.dl-num-compound .dl-input,
+.dl-amount-compound .dl-input {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  min-width: 0;
+}
+
+.dl-num-compound .dl-input:focus,
+.dl-amount-compound .dl-input:focus {
+  border: 0;
+  box-shadow: none;
+}
+
+.dl-time-wrap {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.dl-time-compound {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #d2d2ce;
+  border-radius: 2px;
+  background-color: #ffffff;
+  overflow: hidden;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.dl-time-compound .dl-input {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  text-align: center;
+  padding-left: 4px;
+  padding-right: 4px;
+  min-width: 0;
+}
+
+.dl-time-compound .dl-input:focus {
+  border: 0;
+  box-shadow: none;
+}
+
+.dl-time-min {
+  width: 40px;
+}
+
+.dl-time-sec {
+  width: 38px;
+}
+
+.dl-time-sep {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: #595959;
+  padding-right: 4px;
+  user-select: none;
+}
+
+.dl-time-sep:last-child {
+  padding-right: 6px;
+}
+
+.dl-na-cell {
+  text-align: center;
+}
+
+.dl-na-dash {
+  color: #888888;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+}
+
+.dl-x2-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 5px;
+  border-radius: 2px;
+  background-color: #222222;
+  color: #ffffff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.dl-x2-badge[hidden] {
+  display: none;
+}
+
+.dl-th-hint {
+  font-size: 9px;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #777777;
+}
+
+.dl-toggle-details-label {
+  padding-left: 8px;
+  border-left: 1px solid #d4d4d0;
+}
+
+/* D&B Amount Compound + Fraction Chips */
+.dl-amount-compound {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid #d2d2ce;
+  border-radius: 2px;
+  background-color: #ffffff;
+  overflow: hidden;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.dl-sign-btn {
+  appearance: none;
+  border: 0;
+  border-right: 1px solid #e0e0dc;
+  min-width: 30px;
+  padding: 0 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.dl-sign-btn.is-burn {
+  background-color: #222222;
+  color: #ffffff;
+}
+
+.dl-sign-btn.is-dodge {
+  background-color: #f3f3f0;
+  color: #222222;
+}
+
+.dl-stop-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 2px;
+}
+
+.dl-stop-chip {
+  appearance: none;
+  border: 1px solid #d4d4d0;
+  background-color: #ffffff;
+  color: #444444;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10px;
+  padding: 2px 5px;
+  min-height: 22px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.dl-stop-chip:hover {
+  border-color: #295fbd;
+  color: #295fbd;
+}
+
+.dl-stop-chip.is-active {
+  background-color: #222222;
+  border-color: #222222;
+  color: #ffffff;
+}
+
 /* Contrast Panes & Pre-Flash */
 .dl-contrast-pane {
   background-color: #ffffff;
@@ -892,7 +1190,19 @@ body:has(.dl-page) #nav-section .logo.logo-hidden {
 }
 
 .dl-chem-table {
+  min-width: 0;
+}
+
+.dl-chem-table.is-detailed {
   min-width: 780px;
+}
+
+.dl-chem-table .dl-col-optional {
+  display: none;
+}
+
+.dl-chem-table.is-detailed .dl-col-optional {
+  display: table-cell;
 }
 
 .dl-table th {
@@ -929,7 +1239,7 @@ body:has(.dl-page) #nav-section .logo.logo-hidden {
 .dl-col-step { width: 44px; text-align: center; }
 .dl-col-action { width: 118px; }
 .dl-col-area { width: 205px; }
-.dl-col-amount { width: 138px; }
+.dl-col-amount { width: 178px; }
 .dl-col-controls { width: 92px; }
 
 .dl-db-technique {
@@ -940,9 +1250,9 @@ body:has(.dl-page) #nav-section .logo.logo-hidden {
 }
 
 .dl-col-bath { width: 112px; }
-.dl-col-dil { width: 82px; }
+.dl-col-dil { width: 118px; }
 .dl-col-temp { width: 82px; }
-.dl-col-time { width: 96px; }
+.dl-col-time { width: 146px; }
 .dl-col-ag { width: 142px; }
 
 .dl-bath-label {
@@ -1741,6 +2051,105 @@ body.dl-safelight .dl-checkbox input[type="checkbox"] {
   accent-color: #cc0000;
 }
 
+body.dl-safelight .dl-optional {
+  background-color: #000000;
+  border-color: #4d0000;
+}
+
+body.dl-safelight .dl-optional > summary {
+  color: #cc0000;
+}
+
+body.dl-safelight .dl-optional > summary:hover {
+  color: #ff0000;
+}
+
+body.dl-safelight .dl-optional > summary::before {
+  border-color: #660000;
+  color: #cc0000;
+}
+
+body.dl-safelight .dl-optional[open] > summary {
+  border-bottom-color: #4d0000;
+}
+
+body.dl-safelight .dl-optional[open] > summary::before {
+  border-color: #cc0000;
+  color: #ff0000;
+}
+
+body.dl-safelight .dl-opt-count {
+  color: #ff0000;
+}
+
+body.dl-safelight .dl-num-compound,
+body.dl-safelight .dl-time-compound,
+body.dl-safelight .dl-amount-compound {
+  background-color: #000000;
+  border-color: #4d0000;
+}
+
+body.dl-safelight .dl-num-compound:focus-within,
+body.dl-safelight .dl-time-compound:focus-within,
+body.dl-safelight .dl-amount-compound:focus-within {
+  border-color: #cc0000;
+  box-shadow: 0 0 0 2px rgba(204, 0, 0, 0.3);
+}
+
+body.dl-safelight .dl-num-prefix,
+body.dl-safelight .dl-unit-affix {
+  background-color: #140000;
+  border-color: #4d0000;
+  color: #990000;
+}
+
+body.dl-safelight .dl-time-sep,
+body.dl-safelight .dl-na-dash,
+body.dl-safelight .dl-th-hint {
+  color: #990000;
+}
+
+body.dl-safelight .dl-x2-badge {
+  background-color: #4d0000;
+  color: #ff0000;
+}
+
+body.dl-safelight .dl-toggle-details-label {
+  border-left-color: #4d0000;
+}
+
+body.dl-safelight .dl-sign-btn {
+  border-right-color: #4d0000;
+}
+
+body.dl-safelight .dl-sign-btn.is-burn {
+  background-color: #4d0000;
+  color: #ff0000;
+}
+
+body.dl-safelight .dl-sign-btn.is-dodge {
+  background-color: #140000;
+  color: #d80000;
+}
+
+body.dl-safelight .dl-stop-chip {
+  background-color: #140000;
+  border-color: #4d0000;
+  color: #d80000;
+}
+
+body.dl-safelight .dl-stop-chip:hover {
+  background-color: #2e0000;
+  border-color: #cc0000;
+  color: #ff0000;
+}
+
+body.dl-safelight .dl-stop-chip.is-active {
+  background-color: #4d0000;
+  border-color: #cc0000;
+  color: #ff0000;
+}
+
 body.dl-safelight .dl-modal-backdrop {
   background-color: rgba(0, 0, 0, 0.85);
 }
@@ -1932,17 +2341,44 @@ body.dl-safelight .dl-page.is-preview .dl-sheet .dl-crop {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
+  .dl-chem-table .dl-col-optional {
+    display: none;
+  }
+
+  .dl-chem-table.is-detailed {
+    min-width: 0;
+  }
+
+  .dl-chem-table.is-detailed .dl-col-optional {
+    display: block;
+  }
+
   .dl-chem-table tbody td:nth-child(1) {
     grid-column: 1 / -1;
     padding-bottom: 4px;
     border-bottom: 1px solid #ecece8;
   }
   .dl-chem-table tbody td:nth-child(2) { grid-column: 1 / -1; }
-  .dl-chem-table tbody td:nth-child(3) { grid-column: 1 / 3; }
-  .dl-chem-table tbody td:nth-child(4) { grid-column: 3 / 5; }
-  .dl-chem-table tbody td:nth-child(5) { grid-column: 5 / 7; }
+  .dl-chem-table tbody td:nth-child(3) { grid-column: 1 / 4; }
+  .dl-chem-table tbody td:nth-child(4) { grid-column: 4 / 7; }
+  .dl-chem-table tbody td:nth-child(5) { grid-column: 1 / -1; }
   .dl-chem-table tbody td:nth-child(6) { grid-column: 1 / 4; }
   .dl-chem-table tbody td:nth-child(7) { grid-column: 4 / 7; }
+
+  .dl-na-cell {
+    text-align: left;
+  }
+
+  .dl-time-compound {
+    width: 100%;
+    max-width: 220px;
+  }
+
+  .dl-time-min,
+  .dl-time-sec {
+    flex: 1 1 0;
+    width: auto;
+  }
 
   .dl-chem-table tbody td:nth-child(2)::before { content: 'Chemical / Method'; }
   .dl-chem-table tbody td:nth-child(3)::before { content: 'Dilution'; }
@@ -2169,8 +2605,25 @@ body.dl-safelight .dl-page.is-preview .dl-sheet .dl-crop {
   }
 
   .dl-col-span-2,
+  .dl-col-span-3,
   .dl-col-span-4 {
     grid-column: auto;
+  }
+
+  .dl-toggle-details-label {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .dl-stop-chip {
+    min-height: 30px;
+    padding: 4px 8px;
+    font-size: 11.5px;
+  }
+
+  .dl-sign-btn {
+    min-width: 40px;
+    font-size: 16px;
   }
 
   .dl-margins-row {
