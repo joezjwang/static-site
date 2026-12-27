@@ -379,6 +379,11 @@
     for (var t = 0; t < tempLabels.length; t++) {
       tempLabels[t].textContent = state.units.temp === 'F' ? '\u00b0F' : '\u00b0C';
     }
+    var tempPlaceholder = state.units.temp === 'F' ? '68' : '20';
+    var tempInputs = document.querySelectorAll('[data-temp-field]');
+    for (var tp = 0; tp < tempInputs.length; tp++) {
+      tempInputs[tp].placeholder = tempPlaceholder;
+    }
 
     var paperChipGroups = document.querySelectorAll('[data-paper-chips]');
     for (var pg = 0; pg < paperChipGroups.length; pg++) {
