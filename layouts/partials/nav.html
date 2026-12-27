@@ -50,7 +50,7 @@
 
       <li class="extraspace capital-on-mobile">
         {{- if $isDarkroomLog }}<span class="directory-arrows" aria-hidden="true">&#10095;</span>{{ end -}}
-        <a href="{{ "darkroom-log/" | relURL }}"{{ if $isDarkroomLog }} class="current"{{ end }}>Darkroom Print Log</a>
+        <a href="{{ "darkroom-log/" | relURL }}"{{ if $isDarkroomLog }} class="current"{{ end }}>Darkroom Print Worksheet</a>
       </li>
 
       <li class="extraspace capital-on-mobile">
@@ -73,11 +73,6 @@
   {{- if $isCollections }}
   <button type="button" class="keyboard-instructions" id="lights-hint" aria-pressed="false">
     Press "L" to turn OFF lights
-  </button>
-  {{- end }}
-  {{- if $isDarkroomLog }}
-  <button type="button" class="keyboard-instructions" id="dl-safelight-hint" aria-pressed="false">
-    Press "L" to turn ON safelight
   </button>
   {{- end }}
 
